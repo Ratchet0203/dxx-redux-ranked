@@ -974,20 +974,22 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			hostagePoints /= 3;
 		int skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0)));
 		missedRngSpawn = min(floor(missedRngSpawn * ((difficulty + 8) / 8.0)), 0); // Add skill bonus multiplier here instead of in the record file at results, in case we wanna change the multiplier.
-		int deathPoints = 0;
+		int deathLoadPoints = 0;
 		double effectiveDeathLoadCount = max(0, deathCount) + loadCount; // A load, in terms of score, is equivalent to a death.
 		if (effectiveDeathLoadCount) {
 			effectiveDeathLoadCount /= ((double)parTime / DEATH_PENALTY_LENGTH_FACTOR); // Longer level = more forgiving penalty.
 			if (levelPoints)
 				effectiveDeathLoadCount /= (double)playerPoints / levelPoints; // Less completion = harsher penalty to avoid rewarding early suicides on countdown levels.
 			if (playerPoints)
-				deathPoints = -(maxScore * 0.5 - maxScore * (0.5 / pow(2, effectiveDeathLoadCount / 2))); // Every two effectiveDeathLoadCount = half the score loss of the previous two, for a max of half the S-rank score.
-			else if (deathCount)
-				deathPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
+				deathLoadPoints = -(maxScore * 0.5 - maxScore * (0.5 / pow(2, effectiveDeathLoadCount / 2))); // Every two effectiveDeathLoadCount = half the score loss of the previous two, for a max of half the S-rank score.
+			else if (deathCount + loadCount)
+				deathLoadPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
 		}
-		if (deathCount == -1 && levelPoints) // No damage = +1 rank letter
-			deathPoints += ceil(((double)maxScore / 4) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
-		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathPoints;
+		if (deathCount == -1 && levelPoints) { // No damage = +1 rank letter.
+			deathLoadPoints /= 2; // Ensure player cannot lose points for loads if they took no damage.
+			deathLoadPoints += ceil(((double)maxScore / 4) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
+		}
+		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathLoadPoints;
 
 		// Calculate rank based on how much of the max score the player achieved.
 		// X >= 125%, S = 100-124%, A = 75-99%, B = 50-74%, C = 25-49%, D = 0-24%, E < 0%
@@ -1029,15 +1031,15 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			sprintf(m_str[c++], "Skill: %s\t%i", diffnames[difficulty], skillPoints);
 			if (loadCount) {
 				if (deathCount == -1)
-					sprintf(m_str[c++], "No damage, Loads: %i\t%i", loadCount, deathPoints);
+					sprintf(m_str[c++], "No damage, Loads: %i\t%i", loadCount, deathLoadPoints);
 				else
-					sprintf(m_str[c++], "Deaths: %i, Loads: %i\t%i", deathCount, loadCount, deathPoints);
+					sprintf(m_str[c++], "Deaths: %i, Loads: %i\t%i", deathCount, loadCount, deathLoadPoints);
 			}
 			else {
 				if (deathCount == -1)
-					sprintf(m_str[c++], "No damage\t%i", deathPoints);
+					sprintf(m_str[c++], "No damage\t%i", deathLoadPoints);
 				else
-					sprintf(m_str[c++], "Deaths: %i\t%i", deathCount, deathPoints);
+					sprintf(m_str[c++], "Deaths: %i\t%i", deathCount, deathLoadPoints);
 			}
 			if (missedRngSpawn < 0)
 				sprintf(m_str[c++], "Missed RNG spawn: \t%i\n", missedRngSpawn);
