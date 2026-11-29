@@ -146,6 +146,7 @@ typedef struct ranking { // This struct contains variables for the ranking syste
 	int        freezeTimer;                // Tells levels' in-game timer whether it should be frozen or not (this is in D1 to keep par time text from turning red during the exit cutscene).
 	int        noDamage;                   // A new bonus I had to add. Thanks Marvin... 4/22/2025
 	int        num_hostages;               // The number of hostages that are actually reachable in the level.
+	int        runSaves;                   // So the mod knows what save files to increment the load count of when loading one.
 } __pack__ ranking;
 
 typedef struct restartLevel { // Recreate and store certain info from player to be restored when the restart button is hit, so the player is properly reset.

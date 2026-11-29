@@ -873,6 +873,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		if (!cheats.enabled)
 			add_bonus_points_to_score(shield_points + energy_points + skill_points + hostage_points + all_hostage_points + endgame_points);
 		RestartLevel.isResults = 1;
+		updateSgrFile(2, -1); // For if the player loads back into the level.
 	}
 	else
 		Ranking.modDisabled = 0; // Set this to 0 so the rank image loads if the player loaded an unsupported save on their last played level.
@@ -3526,13 +3527,6 @@ void initRankFiles(int level_num)
 	}
 }
 
-void deleteRankedSave()
-{
-	char filename[PATH_MAX];
-	sprintf(filename, GameArg.SysUsePlayersDir ? "Players/%s.sgr" : "%s.sgr", Players[Player_num].callsign);
-	PHYSFS_delete(filename);
-}
-
 //called when the player is starting a new level for normal game model
 void StartNewLevel(int level_num)
 {
@@ -3544,10 +3538,9 @@ void StartNewLevel(int level_num)
 	if (!RestartLevel.restarts)
 		do_briefing_screens(Briefing_text_filename, level_num);
 	
-	deleteRankedSave();
-	
 	Ranking.deathCount = 0;
 	Ranking.loadCount = 0;
+	Ranking.runSaves = 0;
 	Ranking.excludePoints = 0;
 	Ranking.rankScore = 0;
 	Ranking.missedRngSpawn = 0;

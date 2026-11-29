@@ -1002,16 +1002,14 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			endgame_points = is_last_level = 0;
 		if (!cheats.enabled)
 			add_bonus_points_to_score(shield_points + energy_points + skill_points + hostage_points + all_hostage_points + endgame_points);
+		RestartLevel.isResults = 1;
+		updateSgrFile(2, -1); // For if the player loads back into the level.
 	}
-	else
-		level_points = Players[Player_num].score - Ranking.secretlast_score; // We still need this, even if above condition failed.
-
-	if (mode) {
+	else {
 		Ranking.modDisabled = 0; // Set this to 0 so the rank image loads if the player loaded an unsupported save on their last played level.
 		Ranking.secretModDisabled = 0; // Same thing but secret level.
+		level_points = Players[Player_num].score - Ranking.secretlast_score; // We still need this, even if above condition failed.
 	}
-	else
-		RestartLevel.isResults = 1;
 
 	int modDisabled = level_num > 0 ? Ranking.modDisabled : Ranking.secretModDisabled;
 	if (modDisabled) { // Only print the modded result screen if the mod is enabled. Print the vanilla one otherwise, because loading unsupported saves causes missing crucial mod info.
@@ -4520,13 +4518,6 @@ void OverwriteSecretFiles(const char *fname, const char *fname2)
 	return;
 }
 
-void deleteRankedSave()
-{
-	char filename[PATH_MAX];
-	sprintf(filename, GameArg.SysUsePlayersDir ? "Players/%s.sgr" : "%s.sgr", Players[Player_num].callsign);
-	PHYSFS_delete(filename);
-}
-
 //called when the player is starting a new level for normal game model
 //	secret_flag if came from a secret level
 void StartNewLevel(int level_num)
@@ -4536,10 +4527,9 @@ void StartNewLevel(int level_num)
 	GameTime64 = 0;
 	ThisLevelTime = 0;
 
-	deleteRankedSave();
-
 	Ranking.deathCount = 0;
 	Ranking.loadCount = 0;
+	Ranking.runSaves = 0;
 	Ranking.excludePoints = 0;
 	Ranking.rankScore = 0;
 	Ranking.missedRngSpawn = 0;

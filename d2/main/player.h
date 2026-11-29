@@ -160,6 +160,7 @@ typedef struct ranking { // This struct contains variables for the ranking syste
 	int     num_hostages;               // The number of hostages that are actually reachable in the level.
 	int     secretLevelEnteredYet;      // If a secret level has been entered since the current base level started, both death counters will be incremented if the player dies, to prevent suiciding on the other side of a teleporter for an unpenalized shield reset.
 	int     secretLevelPresent;         // If a secret level is present. Loading won't count against the secret level's score if not. Par time also uses this.
+	int     runSaves;                   // So the mod knows what save files to increment the load count of when loading one.
 
 	// Below are the Ranking variables used for secret levels. Since we can play them in the middle of a normal one, we have to distinguish between them so results don't overlap.
 	

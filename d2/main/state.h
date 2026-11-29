@@ -39,4 +39,6 @@ int state_get_save_file(char *fname, char * dsc, int blind_save);
 int state_get_restore_file(char *fname);
 int state_get_game_id(char *filename);
 
+void updateSgrFile(int mode, int slotNum);
+
 #endif /* _STATE_H */

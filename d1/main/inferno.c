@@ -191,6 +191,7 @@ int standard_handler(d_event *event)
 		{
 			int choice;
 			Quitting = 0;
+			updateSgrFile(2, -1); // Update load times now, not when player selects yes, in case they hit the X on the window again.
 			choice=nm_messagebox( NULL, 2, TXT_YES, TXT_NO, TXT_ABORT_GAME );
 			if (choice != 0)
 				return 0;

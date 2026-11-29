@@ -91,7 +91,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 // 20- First_secret_visit
 // 22- Omega_charge
 
-#define NUM_SAVES 11
+#define NUM_SAVES 10
 #define THUMBNAIL_W 100
 #define THUMBNAIL_H 50
 #define DESC_LENGTH 20
@@ -615,10 +615,7 @@ int state_get_savegame_filename(char * fname, char * dsc, char * caption, int bl
 	m[0].type = NM_TYPE_TEXT; m[0].text = "\n\n\n\n";
 	for (i=0;i<NUM_SAVES; i++ )	{
 		sc_bmp[i] = NULL;
-		if (i == 0)
-			snprintf(filename[i], PATH_MAX, GameArg.SysUsePlayersDir ? "Players/%s.%sg%x" : "%s.sgr", Players[Player_num].callsign);
-		else
-			snprintf(filename[i], PATH_MAX, GameArg.SysUsePlayersDir ? "Players/%s.%sg%x" : "%s.%sg%x", Players[Player_num].callsign, (Game_mode & GM_MULTI_COOP) ? "m" : "s", i - 1);
+		snprintf(filename[i], PATH_MAX, GameArg.SysUsePlayersDir ? "Players/%s.%sg%x" : "%s.%sg%x", Players[Player_num].callsign, (Game_mode & GM_MULTI_COOP) ? "m" : "s", i);
 		valid = 0;
 		fp = PHYSFSX_openReadBuffered(filename[i]);
 		if ( fp ) {
@@ -653,16 +650,12 @@ int state_get_savegame_filename(char * fname, char * dsc, char * caption, int bl
 			PHYSFS_close(fp);
 		} 
 		if (!valid) {
-			strcpy(desc[i], i == 0 ? "-ranked save-" : TXT_EMPTY);
+			strcpy(desc[i], TXT_EMPTY);
 			//rpad_string( desc[i], DESC_LENGTH-1 );
 			if (dsc == NULL) m[i+1].type = NM_TYPE_TEXT;
 		}
-		if (dsc != NULL) {
-			if (i == 0)
-				m[i+1].type = NM_TYPE_MENU;
-			else
-				m[i+1].type = NM_TYPE_INPUT_MENU;
-		}
+		if (dsc != NULL)
+			m[i+1].type = NM_TYPE_INPUT_MENU;
 		m[i+1].text_len = DESC_LENGTH-1;
 		m[i+1].text = desc[i];
 	}
@@ -851,6 +844,119 @@ int state_save_all(int secret_save, char *filename_override, int blind_save)
 extern	fix	Flash_effect;
 extern fix64 Time_flash_last_played;
 
+// mode = 0: Saving
+// mode = 1: Loading
+// mode = 2: Updating times
+void updateSgrFile(int mode, int slotNum)
+{
+	// The sgr (save game ranked) file is used to store information about each save file.
+	// When a save is loaded, any file saved to on that run will have its load count incremented.
+	// This is to ensure the player is always penalized appropriately for their loading, no matter what combination of slots they use.
+	// We need a file for this because that data is context sensitive and easy to exploit by the player
+	// including by closing the game, which means everyday volatile memory won't work this time.
+	char filename[256];
+	sprintf(filename, "%s.sgr", Players[Player_num].callsign);
+	
+	char buffer[256];
+	int i;
+	int loadCounts[NUM_SAVES];
+	fix levelTimes[NUM_SAVES];
+	int associatedSlots[NUM_SAVES];
+	int secretLoadCounts[NUM_SAVES];
+	PHYSFS_file* fp;
+
+	// Make sure we have a file to get things from.
+	// The player can delete this file mid run to cheat the load penalty
+	// but we don't really care. Just edit your rank files at that point.
+	if (!PHYSFSX_exists(filename, 0)) {
+		// If we don't have the file, make one.
+		fp = PHYSFS_openWrite(filename);
+		for (int i = 0; i < NUM_SAVES * 4; i++)
+			PHYSFSX_printf(fp, "0");
+		PHYSFS_close(fp);
+	}
+
+	// Get data from file.
+	fp = PHYSFS_openRead(filename);
+	for (i = 0; i < NUM_SAVES; i++)
+	{
+		PHYSFSX_fgets(buffer, 256, fp);
+		loadCounts[i] = atoi(buffer);
+	}
+	for (i = 0; i < NUM_SAVES; i++)
+	{
+		PHYSFSX_fgets(buffer, 256, fp);
+		levelTimes[i] = atoi(buffer);
+	}
+	for (i = 0; i < NUM_SAVES; i++)
+	{
+		PHYSFSX_fgets(buffer, 256, fp);
+		associatedSlots[i] = atoi(buffer);
+	}
+	for (i = 0; i < NUM_SAVES; i++)
+	{
+		PHYSFSX_fgets(buffer, 256, fp);
+		secretLoadCounts[i] = atoi(buffer);
+	}
+	PHYSFS_close(fp);
+
+	switch (mode)
+	{
+	case 0:
+		// Mark this slot number as part of the run so its load count will be increased.
+		// We have to use +1 for things involving runSaves because you can't use bitwise with 0.
+		Ranking.runSaves |= 1 << slotNum;
+
+		// Synchronize the (secret) load counts of every file relevant to this run.
+		for (i = 0; i < NUM_SAVES; i++) {
+			if (Ranking.runSaves & HAS_FLAG(i)) {
+				loadCounts[i] = Ranking.loadCount;
+				associatedSlots[i] = Ranking.runSaves;
+				secretLoadCounts[i] = Ranking.secretLoadCount;
+			}
+			else {
+				// Clarify that this file is no longer associated with the one we just saved to
+				// so a different run's time doesn't carry over to this one.
+				associatedSlots[i] &= ~(1 << slotNum);
+			}
+		}
+		break;
+	case 1:
+		// Take note of the slots associated with the one we just loaded.
+		Ranking.runSaves = associatedSlots[slotNum];
+		
+		// Add a load (and secret one where applicable) to every file relevant to this run.
+		for (i = 0; i < NUM_SAVES; i++) {
+			if (Ranking.runSaves & HAS_FLAG(i)) {
+				loadCounts[i]++;
+				if (Ranking.secretLevelPresent)
+					secretLoadCounts[i]++;
+			}
+		}
+		Ranking.loadCount = loadCounts[slotNum];
+		Players[Player_num].time_level = levelTimes[slotNum];
+		Ranking.secretLoadCount = secretLoadCounts[slotNum];
+		break;
+	case 2:
+		for (i = 0; i < NUM_SAVES; i++) {
+			if (Ranking.runSaves & HAS_FLAG(i))
+				levelTimes[i] = Players[Player_num].time_level;
+		}
+		break;
+	}
+	
+	// Repopulate the file with the updated values.
+	fp = PHYSFS_openWrite(filename);
+	for (i = 0; i < NUM_SAVES; i++)
+		PHYSFSX_printf(fp, "%i\n", loadCounts[i]);
+	for (i = 0; i < NUM_SAVES; i++)
+		PHYSFSX_printf(fp, "%i\n", levelTimes[i]);
+	for (i = 0; i < NUM_SAVES; i++)
+		PHYSFSX_printf(fp, "%i\n", associatedSlots[i]);
+	for (i = 0; i < NUM_SAVES; i++)
+		PHYSFSX_printf(fp, "%i\n", secretLoadCounts[i]);
+	PHYSFS_close(fp);
+}
 
 int state_save_all_sub(char *filename, char *desc)
 {
@@ -1132,9 +1238,8 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &Netgame.level_time, sizeof(int), 1);
 	}
 
-// Save ranked data if player is saving to the mod exclusive slot.
-	if (strstr(filename, ".sgr") != NULL)
-	{
+// Save ranked data if the mod is enabled.
+	if (!Ranking.modDisabled) {
 		PHYSFS_write(fp, &Ranking.deathCount, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.excludePoints, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.maxScore, sizeof(int), 1);
@@ -1146,6 +1251,7 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &Ranking.noDamage, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.num_hostages, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secretLevelEnteredYet, sizeof(int), 1);
+		PHYSFS_write(fp, &Ranking.secretLevelPresent, sizeof(int), 1);
 
 		PHYSFS_write(fp, &Ranking.secretDeathCount, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secretExcludePoints, sizeof(int), 1);
@@ -1182,6 +1288,8 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &RestartLevel.secretMissedRngSpawn, sizeof(int), 1);
 		PHYSFS_write(fp, &RestartLevel.secretNoDamage, sizeof(int), 1);
 		PHYSFS_write(fp, &RestartLevel.secretLevelExitedYet, sizeof(int), 1);
+
+		updateSgrFile(0, filename[strlen(filename) - 1] - '0');
 	}
 	
 	PHYSFS_close(fp);
@@ -1301,6 +1409,7 @@ int state_restore_all_sub(char* filename, int secret_restore)
 	short TempTmapNum2[MAX_SEGMENTS][MAX_SIDES_PER_SEGMENT];
 
 	fix levelTime = Players[Player_num].time_level;
+	updateSgrFile(2, -1);
 
 #ifndef NDEBUG
 	if (GameArg.SysUsePlayersDir && strncmp(filename, "Players/", 8))
@@ -1800,13 +1909,26 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		special_reset_objects(); // since we juggeled around with objects to remap coop players rebuild the index of free objects
 	}
 
-	if (PHYSFS_tell(fp) != PHYSFS_fileLength(fp))
-		con_printf(CON_URGENT, "savegame not completely read, might be corrupt! (cur %d, size %d)",
-			(int)PHYSFS_tell(fp), (int)PHYSFS_fileLength(fp));
+	//if (PHYSFS_tell(fp) != PHYSFS_fileLength(fp))
+		//con_printf(CON_URGENT, "savegame not completely read, might be corrupt! (cur %d, size %d)",
+			//(int)PHYSFS_tell(fp), (int)PHYSFS_fileLength(fp));
 
-// Load ranked data if player is loading the mod exclusive slot.
-	if (strstr(filename, ".sgr") != NULL)
+	if (PHYSFS_eof(fp))
 	{
+		// No ranked data exists. This save is unsupported.
+		// Tell the mod that and stop here.
+		if (!secret_restore) {
+			Ranking.modDisabled = 1;
+			Ranking.secretModDisabled = 1;
+			Ranking.fromBestRanksButton = 0; // So loading a save doesn't cause the next result screen to let you select difficulty.
+			HUD_init_message_literal(HM_DEFAULT, "Save file not supported! d2x-redux-ranked disabled for this level.");
+			digi_play_sample(SOUND_BAD_SELECTION, F1_0);
+		}
+	}
+	else {
+		Ranking.modDisabled = 0;
+		Ranking.secretModDisabled = 0;
+		// Load ranked data
 		PHYSFS_read(fp, &Ranking.deathCount, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.excludePoints, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.maxScore, sizeof(int), 1);
@@ -1818,6 +1940,7 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		PHYSFS_read(fp, &Ranking.noDamage, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.num_hostages, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secretLevelEnteredYet, sizeof(int), 1);
+		PHYSFS_read(fp, &Ranking.secretLevelPresent, sizeof(int), 1);
 
 		PHYSFS_read(fp, &Ranking.secretDeathCount, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secretExcludePoints, sizeof(int), 1);
@@ -1853,21 +1976,14 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		PHYSFS_read(fp, &RestartLevel.secretMissedRngSpawn, sizeof(int), 1);
 		PHYSFS_read(fp, &RestartLevel.secretNoDamage, sizeof(int), 1);
 		PHYSFS_read(fp, &RestartLevel.secretLevelExitedYet, sizeof(int), 1);
-	}
 
-	PHYSFS_close(fp);
-
-	// If the player loads into a mission they've never played with the mod, then sets a score on the next level, it will fail to save.
-	initRankFiles(Current_level_num);
-
-	// Don't disable the mod if the save we're loading is the ranked one.
-	if (strstr(filename, ".sgr") != NULL) {
-		Ranking.loadCount++;
-		if (Ranking.secretLevelPresent)
-			Ranking.secretLoadCount++;
-		Players[Player_num].time_level = levelTime;
+		// So the score starts synced with the save, instead of waiting until it changes again.
 		Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
 		Ranking.secretRankScore = Players[Player_num].score - Ranking.secretlast_score - Ranking.secretExcludePoints;
+		Ranking.level_time = 0; // So the timer doesn't freeze when loading a save.
+
+		updateSgrFile(1, filename[strlen(filename) - 1] - '0');
+
 		char message[256];
 		if (Ranking.loadCount == 1)
 			sprintf(message, "1 load and counting...");
@@ -1875,24 +1991,18 @@ int state_restore_all_sub(char* filename, int secret_restore)
 			sprintf(message, "%i loads and counting...", Ranking.loadCount);
 		powerup_basic(-10, -10, -10, 0, message);
 	}
-	else if (!secret_restore) {
-		Ranking.modDisabled = 1;
-		Ranking.secretModDisabled = 1;
-		// Delete ranked save so player can't experience data loss.
-		deleteRankedSave();
-	}
+
+	PHYSFS_close(fp);
+
+	// If the player loads into a mission they've never played with the mod, then sets a score on the next level, it will fail to save.
+	// Run initRankFiles to prevent that from happening.
+	initRankFiles(Current_level_num);
 
 	if (Game_wind)
 		if (!window_is_visible(Game_wind))
 			window_set_visible(Game_wind, 1);
 	
 	reset_time();
-	
-	if (Ranking.modDisabled == 1) {
-		Ranking.fromBestRanksButton = 0; // So loading a save doesn't cause the next result screen to let you select difficulty.
-		HUD_init_message_literal(HM_DEFAULT, "Save file not supported! d2x-redux-ranked disabled for this level.");
-		digi_play_sample(SOUND_BAD_SELECTION, F1_0);
-	}
 	
 	return 1;
 }
