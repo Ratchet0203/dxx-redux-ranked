@@ -1138,10 +1138,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			else if (deathCount + loadCount)
 				deathLoadPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
 		}
-		if (deathCount == -1 && levelPoints) { // No damage = +1 rank letter.
-			deathLoadPoints /= 2; // Ensure player cannot lose points for loads if they took no damage.
+		if (deathCount == -1 && levelPoints) // No damage = +1 rank letter.
 			deathLoadPoints += ceil(((double)maxScore / 4) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
-		}
 		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathLoadPoints;
 
 		// Calculate rank based on how much of the max score the player achieved.
