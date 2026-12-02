@@ -18,6 +18,7 @@
 #include "u_mem.h"
 #include "player.h"
 #include "menu.h"
+#include "ranks.h"
 
 #define BMS_MAP 0
 #define BMS_SHIP 3
@@ -25,8 +26,6 @@
 #define BMS_NUM 5
 
 static const char *bms_files[] = { "map01.pcx", "map02.pcx", "map03.pcx", "ship01.pcx", "ship02.pcx" };
-
-extern ranking Ranking;
 
 struct solarmap {
 	struct window *wind;

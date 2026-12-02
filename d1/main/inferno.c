@@ -82,6 +82,7 @@ char copyright[] = "DESCENT   COPYRIGHT (C) 1994,1995 PARALLAX SOFTWARE CORPORAT
 #ifdef USE_UDP
 #include "net_udp.h"
 #endif
+#include "ranks.h"
 
 int Screen_mode=-1;					//game screen or editor screen?
 int descent_critical_error = 0;

@@ -67,8 +67,7 @@
 #include <GL/glu.h>
 #endif
 #endif
-
-void loadRankImages();
+#include "ranks.h"
 
 #ifdef OGLES
 int sdl_video_flags = 0;

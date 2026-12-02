@@ -39,6 +39,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "gamefont.h"
 #include "playsave.h"
 #include "menu.h"
+#include "ranks.h"
 
 static int num_missions = -1;
 
@@ -738,23 +739,6 @@ typedef struct mission_menu
 	char** paddedNames;
 } mission_menu;
 
-struct listbox
-{
-	window * wind;
-	char* title;
-	int nitems;
-	char** item;
-	int allow_abort_flag;
-	int (*listbox_callback)(listbox* lb, d_event* event, void* userdata);
-	int citem, first_item;
-	int marquee_maxchars, marquee_charpos, marquee_scrollback;
-	fix64 marquee_lasttime; // to scroll text if string does not fit in box
-	int box_w, height, box_x, box_y, title_height;
-	short swidth, sheight; float fntscalex, fntscaley; // with these we check if
-	int mouse_state;
-	void* userdata;
-};
-
 int mission_menu_handler(listbox* lb, d_event* event, mission_menu* mm)
 {
 	char** list = listbox_get_items(lb);
@@ -839,40 +823,7 @@ int select_mission(int anarchy_mode, char* message, int (*when_selected)(void))
 				strcat(paddedNames[i], "    ");
 				m[i] = paddedNames[i];
 
-				// Generate the aggregate ranks on the mission list.
-				int playerRankPoints = 0;
-				int totalRankPoints = 0;
-				int currentRank;
-				int c;
-				// Look at level files until we find one that doesn't exist, then stop.
-				for (c = 1; c <= MAX_LEVELS_PER_MISSION; c++) {
-					currentRank = doScoreResult(1, 1, c, mission_list[i].filename);
-					if (currentRank == -1)
-						break; // No more levels found.
-					if (currentRank) {
-						playerRankPoints += adjustRanks(currentRank, 2);
-						totalRankPoints++;
-					}
-					else {
-						totalRankPoints = 0;
-						break; // We found an N/A somewhere, don't return an aggregate rank.
-					}
-				}		
-				// Repeat for secret levels if we haven't already deduced that an aggregate shouldn't be returned.
-				if (totalRankPoints) {
-					for (c = -1; c <= MAX_SECRET_LEVELS_PER_MISSION; c--) {
-						currentRank = doScoreResult(1, 1, c, mission_list[i].filename);
-						if (currentRank == -1)
-							break; // No more levels found.
-						if (currentRank) {
-							playerRankPoints += adjustRanks(currentRank, 2);
-							totalRankPoints++;
-						}
-						// N/As on secret levels are allowed as they're not guaranteed to be beatable.
-					}
-				}
-				// If all levels in the current mission are completed, an aggregate rank set here will show next to it.
-				Ranking.missionRanks[i] = totalRankPoints ? adjustRanks(playerRankPoints / totalRankPoints, 3) : 0;
+				calculateAggregateRank(mission_list[i], i);
 			}
 			else
 				m[i] = mission_list[i].mission_name;

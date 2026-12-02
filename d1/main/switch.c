@@ -40,6 +40,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "multi.h"
 #include "palette.h"
 #include "byteswap.h"
+#include "ranks.h"
 
 #ifdef EDITOR
 #include "editor/editor.h"

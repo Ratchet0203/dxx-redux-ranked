@@ -32,6 +32,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "endlevel.h"
 #include "byteswap.h"
 #include "player.h"
+#include "ranks.h"
 
 reactor Reactors[MAX_REACTORS];
 

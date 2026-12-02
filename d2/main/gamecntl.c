@@ -98,13 +98,13 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 
 #include <SDL.h>
 
+#include "ranks.h"
+
 extern void object_goto_prev_viewer(void);
 
 // Global Variables -----------------------------------------------------------
 
 int	Debug_spew;
-
-extern restartLevel RestartLevel;
 
 //	External Variables ---------------------------------------------------------
 

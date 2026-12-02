@@ -57,6 +57,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "gameseg.h"
 #include "automap.h"
 #include "byteswap.h"
+#include "ranks.h"
 
 #define EXPLOSION_SCALE (F1_0*5/2)		//explosion is the obj size times this 
 

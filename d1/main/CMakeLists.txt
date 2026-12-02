@@ -44,12 +44,14 @@ add_executable (d1x-redux
     newmenu.c
     object.c
     paging.c
+    partime.c
     physics.c
     piggy.c
     player.c
     playsave.c
     polyobj.c
     powerup.c
+    ranks.c
     render.c
     robot.c
     scores.c

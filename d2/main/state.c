@@ -67,6 +67,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "ogl_init.h"
 #endif
 #include "physfsx.h"
+#include "ranks.h"
 
 #define STATE_VERSION 22
 #define STATE_COMPATIBLE_VERSION 20
@@ -91,7 +92,6 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 // 20- First_secret_visit
 // 22- Omega_charge
 
-#define NUM_SAVES 10
 #define THUMBNAIL_W 100
 #define THUMBNAIL_H 50
 #define DESC_LENGTH 20
@@ -843,120 +843,6 @@ int state_save_all(int secret_save, char *filename_override, int blind_save)
 
 extern	fix	Flash_effect;
 extern fix64 Time_flash_last_played;
-
-// mode = 0: Saving
-// mode = 1: Loading
-// mode = 2: Updating times
-void updateSgrFile(int mode, int slotNum)
-{
-	// The sgr (save game ranked) file is used to store information about each save file.
-	// When a save is loaded, any file saved to on that run will have its load count incremented.
-	// This is to ensure the player is always penalized appropriately for their loading, no matter what combination of slots they use.
-	// We need a file for this because that data is context sensitive and easy to exploit by the player
-	// including by closing the game, which means everyday volatile memory won't work this time.
-	char filename[256];
-	sprintf(filename, "%s.sgr", Players[Player_num].callsign);
-	
-	char buffer[256];
-	int i;
-	int loadCounts[NUM_SAVES];
-	fix levelTimes[NUM_SAVES];
-	int associatedSlots[NUM_SAVES];
-	int secretLoadCounts[NUM_SAVES];
-	PHYSFS_file* fp;
-
-	// Make sure we have a file to get things from.
-	// The player can delete this file mid run to cheat the load penalty
-	// but we don't really care. Just edit your rank files at that point.
-	if (!PHYSFSX_exists(filename, 0)) {
-		// If we don't have the file, make one.
-		fp = PHYSFS_openWrite(filename);
-		for (int i = 0; i < NUM_SAVES * 4; i++)
-			PHYSFSX_printf(fp, "0");
-		PHYSFS_close(fp);
-	}
-
-	// Get data from file.
-	fp = PHYSFS_openRead(filename);
-	for (i = 0; i < NUM_SAVES; i++)
-	{
-		PHYSFSX_fgets(buffer, 256, fp);
-		loadCounts[i] = atoi(buffer);
-	}
-	for (i = 0; i < NUM_SAVES; i++)
-	{
-		PHYSFSX_fgets(buffer, 256, fp);
-		levelTimes[i] = atoi(buffer);
-	}
-	for (i = 0; i < NUM_SAVES; i++)
-	{
-		PHYSFSX_fgets(buffer, 256, fp);
-		associatedSlots[i] = atoi(buffer);
-	}
-	for (i = 0; i < NUM_SAVES; i++)
-	{
-		PHYSFSX_fgets(buffer, 256, fp);
-		secretLoadCounts[i] = atoi(buffer);
-	}
-	PHYSFS_close(fp);
-
-	switch (mode)
-	{
-	case 0:
-		// Mark this slot number as part of the run so its load count will be increased.
-		// We have to use +1 for things involving runSaves because you can't use bitwise with 0.
-		Ranking.runSaves |= 1 << slotNum;
-
-		// Synchronize the (secret) load counts of every file relevant to this run.
-		for (i = 0; i < NUM_SAVES; i++) {
-			if (Ranking.runSaves & HAS_FLAG(i)) {
-				loadCounts[i] = Ranking.loadCount;
-				associatedSlots[i] = Ranking.runSaves;
-				secretLoadCounts[i] = Ranking.secretLoadCount;
-			}
-			else {
-				// Clarify that this file is no longer associated with the one we just saved to
-				// so a different run's time doesn't carry over to this one.
-				associatedSlots[i] &= ~(1 << slotNum);
-			}
-		}
-		break;
-	case 1:
-		// Take note of the slots associated with the one we just loaded.
-		Ranking.runSaves = associatedSlots[slotNum];
-		
-		// Add a load (and secret one where applicable) to every file relevant to this run.
-		for (i = 0; i < NUM_SAVES; i++) {
-			if (Ranking.runSaves & HAS_FLAG(i)) {
-				loadCounts[i]++;
-				if (Ranking.secretLevelPresent)
-					secretLoadCounts[i]++;
-			}
-		}
-		Ranking.loadCount = loadCounts[slotNum];
-		Players[Player_num].time_level = levelTimes[slotNum];
-		Ranking.secretLoadCount = secretLoadCounts[slotNum];
-		break;
-	case 2:
-		for (i = 0; i < NUM_SAVES; i++) {
-			if (Ranking.runSaves & HAS_FLAG(i))
-				levelTimes[i] = Players[Player_num].time_level;
-		}
-		break;
-	}
-	
-	// Repopulate the file with the updated values.
-	fp = PHYSFS_openWrite(filename);
-	for (i = 0; i < NUM_SAVES; i++)
-		PHYSFSX_printf(fp, "%i\n", loadCounts[i]);
-	for (i = 0; i < NUM_SAVES; i++)
-		PHYSFSX_printf(fp, "%i\n", levelTimes[i]);
-	for (i = 0; i < NUM_SAVES; i++)
-		PHYSFSX_printf(fp, "%i\n", associatedSlots[i]);
-	for (i = 0; i < NUM_SAVES; i++)
-		PHYSFSX_printf(fp, "%i\n", secretLoadCounts[i]);
-	PHYSFS_close(fp);
-}
 
 int state_save_all_sub(char *filename, char *desc)
 {

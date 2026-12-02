@@ -57,6 +57,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "playsave.h"
 #include "automap.h"
 #include "rbaudio.h"
+#include "ranks.h"
 
 #ifdef OGL
 #include "ogl_init.h"
@@ -845,27 +846,6 @@ int newmenu_mouse(window *wind, d_event *event, newmenu *menu, int button)
 	}
 
 	return 0;
-}
-
-void InitiateRestart()
-{
-	// Only change equipped weapon when restarting if it's one player didn't already have.
-	if (!(RestartLevel.primary_weapon_flags & HAS_FLAG(Players[Player_num].primary_weapon)))
-		Players[Player_num].primary_weapon = RestartLevel.primary_weapon;
-	if (!(RestartLevel.secondary_weapon_flags & HAS_FLAG(Players[Player_num].secondary_weapon)))
-		Players[Player_num].secondary_weapon = RestartLevel.secondary_weapon;
-	Players[Player_num].score = Players[Player_num].last_score;
-	Players[Player_num].flags = RestartLevel.flags;
-	Players[Player_num].energy = RestartLevel.energy;
-	Players[Player_num].shields = RestartLevel.shields;
-	Players[Player_num].lives = RestartLevel.lives;
-	Players[Player_num].laser_level = RestartLevel.laser_level;
-	Players[Player_num].primary_weapon_flags = RestartLevel.primary_weapon_flags;
-	Players[Player_num].secondary_weapon_flags = RestartLevel.secondary_weapon_flags;
-	for (int i = 0; i < MAX_PRIMARY_WEAPONS; i++)
-		Players[Player_num].primary_ammo[i] = RestartLevel.primary_ammo[i];
-	for (int i = 0; i < MAX_SECONDARY_WEAPONS; i++)
-		Players[Player_num].secondary_ammo[i] = RestartLevel.secondary_ammo[i];
 }
 
 int newmenu_key_command(window *wind, d_event *event, newmenu *menu)
@@ -1703,25 +1683,6 @@ int nm_messagebox( char *title, int nchoices, ... )
 // 	}
 // 	return 0;
 // }
-
-#define LB_ITEMS_ON_SCREEN 8
-
-struct listbox
-{
-	window *wind;
-	char *title;
-	int nitems;
-	char **item;
-	int allow_abort_flag;
-	int (*listbox_callback)(listbox *lb, d_event *event, void *userdata);
-	int citem, first_item;
-	int marquee_maxchars, marquee_charpos, marquee_scrollback;
-	fix64 marquee_lasttime; // to scroll text if string does not fit in box
-	int box_w, height, box_x, box_y, title_height;
-	short swidth, sheight; float fntscalex, fntscaley; // with these we check if resolution or fonts have changed so listbox structure can be recreated
-	int mouse_state;
-	void *userdata;
-};
 
 char **listbox_get_items(listbox *lb)
 {

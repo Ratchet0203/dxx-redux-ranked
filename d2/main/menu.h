@@ -48,9 +48,33 @@ extern int Cockpit_rear_view;
 
 extern void get_color_name(char* color_name, int color_name_length, int color_value, int use_alternate_colors);
 
-extern int drawSmallRankImages(int* rankList, listbox* lb);
-
-extern int do_best_ranks_menu();
 extern int do_difficulty_menu();
+
+struct misc_menu_data {
+	char preferred_color[30];
+	char missile_color[30];
+	char my_team_color[30];
+	char other_team_color[30];
+};
+
+struct listbox
+{
+	window* wind;
+	char* title;
+	int nitems;
+	char** item;
+	int allow_abort_flag;
+	int (*listbox_callback)(listbox* lb, d_event* event, void* userdata);
+	int citem, first_item;
+	int marquee_maxchars, marquee_charpos, marquee_scrollback;
+	fix64 marquee_lasttime; // to scroll text if string does not fit in box
+	int box_w, height, box_x, box_y, title_height;
+	short swidth, sheight; float fntscalex, fntscaley; // with these we check if
+	int mouse_state;
+	void* userdata;
+};
+#define LB_ITEMS_ON_SCREEN 8
+
+#define ADD_CHECK(n,txt,v)  do { m[n].type=NM_TYPE_CHECK; m[n].text=txt; m[n].value=v;} while (0)
 
 #endif /* _MENU_H */

@@ -64,6 +64,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #ifdef EDITOR
 #include "editor/editor.h"
 #endif
+#include "ranks.h"	
 
 typedef struct flythrough_data {
 	object		*obj;

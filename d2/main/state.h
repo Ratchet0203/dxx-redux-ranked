@@ -21,6 +21,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #ifndef _STATE_H
 #define _STATE_H
 
+#define NUM_SAVES 10
 #define SECRETB_FILENAME     	GameArg.SysUsePlayersDir? "Players/secret.sgb" : "secret.sgb"
 #define SECRETC_FILENAME     	GameArg.SysUsePlayersDir? "Players/secret.sgc" : "secret.sgc"
 #define SECRETB_FILENAME_COPY	GameArg.SysUsePlayersDir? "Players/secret.sgb1" : "secret.sgb1"

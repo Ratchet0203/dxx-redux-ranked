@@ -70,6 +70,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #ifdef EDITOR
 #include "editor/editor.h"
 #endif
+#include "ranks.h"
 
 void obj_detach_all(object *parent);
 void obj_detach_one(object *sub);

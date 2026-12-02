@@ -77,6 +77,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #ifdef OGL
 #include "ogl_init.h"
 #endif
+#include "ranks.h"
 
 
  // Menu IDs...
@@ -215,36 +216,6 @@ try_again:
 }
 
 void delete_player_saved_games(char* name);
-
-int ranks_menu_keycommand(listbox* lb, d_event* event)
-{
-	char** items = listbox_get_items(lb);
-	int citem = listbox_get_citem(lb);
-	int delete;
-	char filename[256];
-
-	switch (event_key_get(event))
-	{
-	case KEY_CTRLED + KEY_D:
-		delete = nm_messagebox(NULL, 2, TXT_NO, TXT_YES, "Delete record for this level?");
-		if (delete > 0)
-		{
-			sprintf(filename, "ranks/%s/%s/level%d.hi", Players[Player_num].callsign, Current_mission->filename, citem + 1);
-			if (citem >= Current_mission->last_level)
-				sprintf(filename, "ranks/%s/%s/levelS%d.hi", Players[Player_num].callsign, Current_mission->filename, citem - Current_mission->last_level + 1);
-			if (PHYSFS_exists(filename)) {
-				PHYSFS_delete(filename);
-				window* wind = window_get_front();
-				window_close(wind);
-				Ranking.lastSelectedItem = citem;
-				initRankFiles(0); // Repopulate rank files so aggregate rank calculator doesn't incorrectly assume the mission ends at the deleted record's level.
-				do_best_ranks_menu();
-			}
-		}
-	}
-
-	return 0;
-}
 
 int player_menu_keycommand(listbox* lb, d_event* event)
 {
@@ -562,188 +533,6 @@ int DoMenu()
 
 extern void show_order_form(void);	// John didn't want this in inferno.h so I just externed it.
 
-struct listbox
-{
-	window* wind;
-	char* title;
-	int nitems;
-	char** item;
-	int allow_abort_flag;
-	int (*listbox_callback)(listbox* lb, d_event* event, void* userdata);
-	int citem, first_item;
-	int marquee_maxchars, marquee_charpos, marquee_scrollback;
-	fix64 marquee_lasttime; // to scroll text if string does not fit in box
-	int box_w, height, box_x, box_y, title_height;
-	short swidth, sheight; float fntscalex, fntscaley; // with these we check if
-	int mouse_state;
-	void* userdata;
-};
-#define LB_ITEMS_ON_SCREEN 8
-
-void drawSolarmapRankImage(int rank)
-{
-	grs_bitmap* bm = RankBitmaps[rank - 1];
-	int x = grd_curcanv->cv_bitmap.bm_w - grd_curcanv->cv_bitmap.bm_w * 0.275;
-	int y = grd_curcanv->cv_bitmap.bm_h - grd_curcanv->cv_bitmap.bm_h * 0.84;
-	int h = LINE_SPACING * 0.7;
-	if (rank == 1 || rank == 15)
-		h *= 1.0806; // Make the E-rank bigger to account for the tilt, and X too because it's just small lol.
-	int w = h * 3;
-	ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
-}
-
-int drawSmallRankImages(int* ranksList, listbox* lb)
-{
-	int listbox_draw(window *wind, listbox *lb);
-	int rval = listbox_draw(lb->wind, lb);
-
-	for (int i = lb->first_item; i < lb->first_item + LB_ITEMS_ON_SCREEN && i < lb->nitems; i++) {
-		int rank = adjustRanks(ranksList[i], 1);
-		if (rank == 0)
-			continue;
-		grs_bitmap* bm = RankBitmaps[rank - 1];
-		int x = lb->box_x + lb->box_w - FSPACX(25); // align to right of listbox
-		int y = lb->box_y + (i - lb->first_item) * LINE_SPACING;
-		int h = LINE_SPACING * 0.7;
-		if (rank == 1 || rank == 15)
-			h *= 1.0806; // Make the E-rank bigger to account for the tilt, and X too because it's just small lol.
-		int w = h * 3;
-		ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
-	}
-	return rval;
-}
-
-int ranks_menu_handler(listbox* lb, d_event* event, void* userdata)
-{
-	char** list = listbox_get_items(lb);
-	int citem = listbox_get_citem(lb);
-	int* ranks = (int*)userdata;
-
-	switch (event->type)
-	{
-	case EVENT_KEY_COMMAND:
-		return ranks_menu_keycommand(lb, event);
-		break;
-	case EVENT_NEWMENU_SELECTED:
-		Ranking.lastSelectedItem = citem;
-		Players[Player_num].lives = 3;
-		Difficulty_level = PlayerCfg.DefaultDifficulty;
-		if (citem < Current_mission->last_level) {
-			if (doScoreResult(1, 1, citem + 1, Current_mission->filename) > 0) {
-				doScoreResult(2, 1, citem + 1, Current_mission->filename);
-			} else {
-				if (!do_difficulty_menu())
-					return 1;
-				StartNewGame(citem + 1);
-			}
-		}
-		else {
-			if (doScoreResult(1, 1, Current_mission->last_level - (citem + 1), Current_mission->filename) > 0) {
-				doScoreResult(2, 1, Current_mission->last_level - (citem + 1), Current_mission->filename);
-			}
-			else {
-				char buffer[LEVEL_NAME_LEN];
-				getLevelNameFromRankFile(citem + 1, buffer);
-				if (stricmp(buffer, "???")) { // Let's hope nobody names a level ??? lol.
-					if (!do_difficulty_menu())
-						return 1;
-					StartNewGame(Current_mission->last_level - (citem + 1));
-				}
-				else {
-					nm_messagebox(NULL, 1, "Ok", "Find the secret level first!");
-					return 1;
-				}
-			}
-		}
-		break;
-	case EVENT_WINDOW_CLOSE:
-		break;
-	case EVENT_WINDOW_DRAW:
-		return drawSmallRankImages(ranks, lb);
-	default:
-		break;
-	}
-
-	return 0;
-}
-
-int do_best_ranks_menu()
-{
-	int numlines = Current_mission->last_level - Current_mission->last_secret_level;
-	char** list = (char**)malloc(sizeof(char*) * numlines);
-	char message[256];
-	sprintf(message, "%s's %s records\nSelect views details, <Ctrl-D> deletes\n* = Warm start", Players[Player_num].callsign, Current_mission->mission_name);
-	char filename[256];
-	int* ranks = (int*)malloc(sizeof(int) * numlines);
-	int i;
-	for (i = 0; i < numlines; i++)
-	{
-		if (Current_mission->anarchy_only_flag == 1) {
-			list[i] = (char*)malloc(sizeof(char) * 64);
-			snprintf(list[i], 64, "Not a single player mission.");
-		}
-		else {
-			sprintf(filename, "ranks/%s/%s/level%i.hi", Players[Player_num].callsign, Current_mission->filename, i + 1);
-			if (i >= Current_mission->last_level)
-				sprintf(filename, "ranks/%s/%s/levelS%i.hi", Players[Player_num].callsign, Current_mission->filename, i - Current_mission->last_level + 1);
-			PHYSFS_file* fp = PHYSFS_openRead(filename);
-			list[i] = (char*)malloc(sizeof(char) * 64);
-			if (fp == NULL) {
-				if (i < Current_mission->last_level)
-					snprintf(list[i], 64, "%i. ???\tN/A    ", i + 1);
-				else
-					snprintf(list[i], 64, "S%i. ???\tN/A    ", i - Current_mission->last_level + 1);
-				ranks[i] = 0;
-			}
-			else {
-				if (i < Current_mission->last_level)
-					doScoreResult(1, 1, i + 1, Current_mission->filename);
-				else
-					doScoreResult(1, 1, Current_mission->last_level - (i + 1), Current_mission->filename);
-				ranks[i] = Ranking.rank;
-				char level_name[36];
-				char buffer[LEVEL_NAME_LEN];
-				getLevelNameFromRankFile(i + 1, buffer);
-				snprintf(level_name, LEVEL_NAME_LEN, buffer);
-				if (Ranking.rank > 0) {
-					if (Ranking.warmStart) {
-						if (i < Current_mission->last_level)
-							snprintf(list[i], 64, "%i. %s\t* %i    ", i + 1, level_name, Ranking.calculatedScore);
-						else
-							snprintf(list[i], 64, "S%i. %s\t* %i    ", i - Current_mission->last_level + 1, level_name, Ranking.calculatedScore);
-					}
-					else {
-						if (i < Current_mission->last_level)
-							snprintf(list[i], 64, "%i. %s\t%i    ", i + 1, level_name, Ranking.calculatedScore);
-						else
-							snprintf(list[i], 64, "S%i. %s\t%i    ", i - Current_mission->last_level + 1, level_name, Ranking.calculatedScore);
-					}
-				}
-				else {
-					if (i < Current_mission->last_level)
-						snprintf(list[i], 64, "%i. %s\tN/A    ", i + 1, level_name);
-					else
-						snprintf(list[i], 64, "S%i. %s\tN/A    ", i - Current_mission->last_level + 1, level_name);
-				}
-			}
-			PHYSFS_close(fp);
-		}
-	}
-	if (Ranking.lastSelectedItem > numlines - 1)
-		Ranking.lastSelectedItem = 0; // Reset this if the levels list is too short so the player can't be placed past the end of the listbox.
-	listbox* lb = newmenu_listbox1(message, numlines, list, 1, Ranking.lastSelectedItem, (int (*)(listbox*, d_event*, void*))ranks_menu_handler, ranks);
-	window* wind = listbox_get_window(lb);
-	while (window_exists(wind))
-		event_process();
-	for (i = 0; i < numlines; i++)
-	{
-		free(list[i]);
-	}
-	free(list);
-	free(ranks);
-	return 1;	// exit mission listbox
-}
-
 //returns flag, true means quit menu
 int do_option(int select)
 {
@@ -1060,7 +849,6 @@ void change_res();
 void graphics_config();
 void do_misc_menu();
 void do_obs_menu();
-void do_rso_menu();
 
 int options_menuset(newmenu* menu, d_event* event, void* userdata)
 {
@@ -2165,8 +1953,6 @@ void do_sound_menu()
 #endif
 }
 
-#define ADD_CHECK(n,txt,v)  do { m[n].type=NM_TYPE_CHECK; m[n].text=txt; m[n].value=v;} while (0)
-
 int menu_misc_options_handler(newmenu* menu, d_event* event, void* userdata);
 
 void get_color_name(char* color_name, int color_name_length, int color_value, int use_alternate_colors)
@@ -2237,13 +2023,6 @@ void print_other_team_color(char* color_string, int color_string_length, int col
 
 	snprintf(color_string, color_string_length, "Other Team: %s", color);
 }
-
-struct misc_menu_data {
-	char preferred_color[30];
-	char missile_color[30];
-	char my_team_color[30];
-	char other_team_color[30];
-};
 
 void do_misc_menu()
 {
@@ -2399,37 +2178,6 @@ void do_misc_menu()
 			if (Players[i].connected)
 				multi_reset_object_texture(&Objects[Players[i].objnum]);
 	}
-}
-
-void do_rso_menu()
-{
-	newmenu_item m[4];
-	int i = 0;
-	struct misc_menu_data misc_menu_data;
-
-	ADD_CHECK(0, "Show +/- on rank letters", PlayerCfg.RankShowPlusMinus);
-	ADD_CHECK(1, "Show speedometer below crosshair", PlayerCfg.Speedometer);
-	ADD_CHECK(2, "Always cold start levels", PlayerCfg.ColdStart);
-	ADD_CHECK(3, "Use PSX world map", PlayerCfg.UsePsxSolarmap);
-
-	m[0].type = NM_TYPE_CHECK;
-	m[0].text = "Show +/- on rank letters";
-
-	m[1].type = NM_TYPE_CHECK;
-	m[1].text = "Show speedometer below crosshair";
-
-	m[2].type = NM_TYPE_CHECK;
-	m[2].text = "Always cold start levels";
-
-	m[3].type = NM_TYPE_CHECK;
-	m[3].text = "Use PSX world map";
-
-	i = newmenu_do1(NULL, "d1x-redux-ranked options", SDL_arraysize(m), m, NULL, &misc_menu_data, i);
-
-	PlayerCfg.RankShowPlusMinus = m[0].value;
-	PlayerCfg.Speedometer = m[1].value;
-	PlayerCfg.ColdStart = m[2].value;
-	PlayerCfg.UsePsxSolarmap = m[3].value;
 }
 
 int menu_misc_options_handler(newmenu* menu, d_event* event, void* userdata)

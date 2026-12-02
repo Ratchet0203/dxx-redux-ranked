@@ -117,8 +117,6 @@ char Gamesave_current_filename[PATH_MAX];
 
 int Gamesave_current_version;
 
-extern restartLevel RestartLevel;
-
 #define GAME_VERSION					25
 #define GAME_COMPATIBLE_VERSION 22
 

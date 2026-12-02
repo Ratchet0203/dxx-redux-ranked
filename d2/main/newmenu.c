@@ -64,6 +64,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #ifdef OGL
 #include "ogl_init.h"
 #endif
+#include "ranks.h"
 
 
 #define MAXDISPLAYABLEITEMS 14
@@ -852,65 +853,6 @@ int newmenu_mouse(window *wind, d_event *event, newmenu *menu, int button)
 	}
 
 	return 0;
-}
-
-void InitiateRestart()
-{
-	if (Current_level_num > 0) {
-		// Only change equipped weapon when restarting if it's one player didn't already have.
-		if (!(RestartLevel.primary_weapon_flags & HAS_FLAG(Players[Player_num].primary_weapon)))
-			Players[Player_num].primary_weapon = RestartLevel.primary_weapon;
-		if (!(RestartLevel.secondary_weapon_flags & HAS_FLAG(Players[Player_num].secondary_weapon)))
-			Players[Player_num].secondary_weapon = RestartLevel.secondary_weapon;
-		Players[Player_num].score = Players[Player_num].last_score;
-		Players[Player_num].flags = RestartLevel.flags;
-		Players[Player_num].energy = RestartLevel.energy;
-		Players[Player_num].shields = RestartLevel.shields;
-		Players[Player_num].lives = RestartLevel.lives;
-		Players[Player_num].laser_level = RestartLevel.laser_level;
-		Players[Player_num].primary_weapon_flags = RestartLevel.primary_weapon_flags;
-		Players[Player_num].secondary_weapon_flags = RestartLevel.secondary_weapon_flags;
-		for (int i = 0; i < MAX_PRIMARY_WEAPONS; i++)
-			Players[Player_num].primary_ammo[i] = RestartLevel.primary_ammo[i];
-		for (int i = 0; i < MAX_SECONDARY_WEAPONS; i++)
-			Players[Player_num].secondary_ammo[i] = RestartLevel.secondary_ammo[i];
-		Players[Player_num].afterburner_charge = RestartLevel.afterburner_charge;
-		Omega_charge = RestartLevel.omega_charge;
-		Missile_gun = RestartLevel.Missile_gun;
-		Ranking.secretExcludePoints = RestartLevel.secretExcludePoints;
-		Ranking.secretlevel_time = RestartLevel.secretlevel_time;
-		Ranking.secretlast_score = RestartLevel.secretlast_score;
-		Ranking.secret_hostages_on_board = RestartLevel.secret_hostages_on_board;
-		Ranking.secretDeathCount = RestartLevel.secretDeathCount;
-		Ranking.secretModDisabled = RestartLevel.secretModDisabled;
-		Ranking.secretMissedRngSpawn = RestartLevel.secretMissedRngSpawn;
-		Ranking.secretNoDamage = RestartLevel.secretNoDamage;
-		RestartLevel.restarts++;
-	}
-	else {
-		if (!(RestartLevel.secret_primary_weapon_flags & HAS_FLAG(Players[Player_num].primary_weapon)))
-			Players[Player_num].primary_weapon = RestartLevel.secret_primary_weapon;
-		if (!(RestartLevel.secret_secondary_weapon_flags & HAS_FLAG(Players[Player_num].secondary_weapon)))
-			Players[Player_num].secondary_weapon = RestartLevel.secret_secondary_weapon;
-		Players[Player_num].score = Ranking.secretlast_score;
-		Players[Player_num].flags = RestartLevel.secret_flags;
-		Players[Player_num].energy = RestartLevel.secret_energy;
-		Players[Player_num].shields = RestartLevel.secret_shields;
-		Players[Player_num].lives = RestartLevel.secret_lives;
-		Players[Player_num].laser_level = RestartLevel.secret_laser_level;
-		Players[Player_num].primary_weapon_flags = RestartLevel.secret_primary_weapon_flags;
-		Players[Player_num].secondary_weapon_flags = RestartLevel.secret_secondary_weapon_flags;
-		for (int i = 0; i < MAX_PRIMARY_WEAPONS; i++)
-			Players[Player_num].primary_ammo[i] = RestartLevel.secret_primary_ammo[i];
-		for (int i = 0; i < MAX_SECONDARY_WEAPONS; i++)
-			Players[Player_num].secondary_ammo[i] = RestartLevel.secret_secondary_ammo[i];
-		Players[Player_num].afterburner_charge = RestartLevel.secret_afterburner_charge;
-		Omega_charge = RestartLevel.secret_omega_charge;
-		Missile_gun = RestartLevel.secret_Missile_gun;
-		Ranking.excludePoints = RestartLevel.excludePoints;
-		Ranking.deathCount = RestartLevel.deathCount;
-		RestartLevel.secretRestarts++;
-	}
 }
 
 int newmenu_key_command(window *wind, d_event *event, newmenu *menu)
@@ -1757,25 +1699,6 @@ int nm_messagebox( char *title, int nchoices, ... )
 // 	}
 // 	return 0;
 // }
-
-#define LB_ITEMS_ON_SCREEN 8
-
-struct listbox
-{
-	window *wind;
-	char *title;
-	int nitems;
-	char **item;
-	int allow_abort_flag;
-	int (*listbox_callback)(listbox *lb, d_event *event, void *userdata);
-	int citem, first_item;
-	int marquee_maxchars, marquee_charpos, marquee_scrollback;
-	fix64 marquee_lasttime; // to scroll text if string does not fit in box
-	int box_w, height, box_x, box_y, title_height;
-	short swidth, sheight; float fntscalex, fntscaley; // with these we check if resolution or fonts have changed so listbox structure can be recreated
-	int mouse_state;
-	void *userdata;
-};
 
 char **listbox_get_items(listbox *lb)
 {

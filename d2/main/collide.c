@@ -76,6 +76,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "collide.h"
 #include "escort.h"
 #include "multibot.h"
+#include "ranks.h"
 
 #define WALL_DAMAGE_SCALE (128) // Was 32 before 8:55 am on Thursday, September 15, changed by MK, walls were hurting me more than robots!
 #define WALL_DAMAGE_THRESHOLD (F1_0/3)
@@ -146,22 +147,6 @@ int apply_damage_to_clutter(object *clutter, fix damage)
 		return 1;
 	} else
 		return 0;
-}
-
-void updateMissedRngSpawn(object* obj)
-{
-	if (obj->matcen_creator || obj->flags & OF_OBJECT_DROPPED) {
-		if (Current_level_num > 0) {
-			Ranking.excludePoints += Robot_info[obj->id].score_value;
-			if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
-				Ranking.missedRngSpawn += Robot_info[obj->id].score_value;
-		}
-		else {
-			Ranking.secretExcludePoints += Robot_info[obj->id].score_value;
-			if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
-				Ranking.secretMissedRngSpawn += Robot_info[obj->id].score_value;
-		}
-	}
 }
 
 //given the specified force, apply damage from that force to an object

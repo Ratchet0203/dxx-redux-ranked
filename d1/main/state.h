@@ -22,6 +22,8 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #define _STATE_H
 #include "playsave.h"
 
+#define NUM_SAVES 10
+
 int state_save_all(int blind_save);
 int state_restore_all(int in_game );
 
