@@ -216,36 +216,6 @@ try_again:
 
 void delete_player_saved_games(char * name);
 
-int ranks_menu_keycommand(listbox* lb, d_event* event)
-{
-	char** items = listbox_get_items(lb);
-	int citem = listbox_get_citem(lb);
-	int delete;
-	char filename[256];
-
-	switch (event_key_get(event))
-	{
-	case KEY_CTRLED + KEY_D:
-		delete = nm_messagebox(NULL, 2, TXT_NO, TXT_YES, "Delete record for this level?");
-		if (delete > 0)
-		{
-			sprintf(filename, "ranks/%s/%s/level%d.hi", Players[Player_num].callsign, Current_mission->filename, citem + 1);
-			if (citem >= Current_mission->last_level)
-				sprintf(filename, "ranks/%s/%s/levelS%d.hi", Players[Player_num].callsign, Current_mission->filename, citem - Current_mission->last_level + 1);
-			if (PHYSFS_exists(filename)) {
-				PHYSFS_delete(filename);
-				window* wind = window_get_front();
-				window_close(wind);
-				Ranking.lastSelectedItem = citem;
-				initRankFiles(0); // Repopulate rank files so aggregate rank calculator doesn't incorrectly assume the mission ends at the deleted record's level.
-				do_best_ranks_menu();
-			}
-		}
-	}
-
-	return 0;
-}
-
 int player_menu_keycommand( listbox *lb, d_event *event )
 {
 	char **items = listbox_get_items(lb);
