@@ -353,7 +353,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 				deathLoadPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
 		}
 		if (deathCount == -1 && levelPoints) // No damage = +1 rank letter, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met.
-			deathLoadPoints += ceil(((double)maxScore / 4) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
+			deathLoadPoints += ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
 		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathLoadPoints;
 
 		// Calculate rank based on how much of the max score the player achieved.
@@ -421,10 +421,10 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 				toNext = -score;
 			else if (rank < 15)
 			{
-				int rankDivisor = 4;
+				double rankGap = maxScore / 4.0;
 				if (rank < 14 && PlayerCfg.RankShowPlusMinus)
-					rankDivisor = 12;
-				toNext = (maxScore / rankDivisor) - (score % (maxScore / rankDivisor));
+					rankGap = maxScore / 12.0;
+				toNext = round(rankGap - fmod(score, rankGap));
 			}
 			if (mode == 2) {
 				Ranking.fromBestRanksButton = 1; // So exiting a level and immediately going back into one via best ranks menu doesn't cause a loop.
