@@ -1811,7 +1811,7 @@ int state_restore_all_sub(char* filename, int secret_restore)
 			digi_play_sample(SOUND_BAD_SELECTION, F1_0);
 		}
 	}
-	else {
+	else if (!secret_restore) {
 		Ranking.modDisabled = 0;
 		Ranking.secretModDisabled = 0;
 		// Load ranked data
