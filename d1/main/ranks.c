@@ -12,6 +12,7 @@
 #include "state.h"
 #include "gamefont.h"
 #include "pngfile.h"
+#include "args.h"
 #ifdef OGL
 #include "ogl_init.h"
 #endif
@@ -155,7 +156,7 @@ int endlevel_handler(newmenu* menu, d_event* event, void* userdata) {
 			gr_palette_load(gr_palette);
 			show_fullscr(&menu->background);
 			grs_bitmap* bm = RankBitmaps[endlevel_current_rank];
-			int x = grd_curscreen->sc_w * 0.4;
+			int x = grd_curscreen->sc_w * (GameArg.GfxHiresFNTAvailable ? 0.4 : 0.425);
 			int y = grd_curscreen->sc_h * 0.675;
 			int h = grd_curscreen->sc_h * 0.1125;
 			if (!endlevel_current_rank || endlevel_current_rank == 14)
@@ -699,13 +700,17 @@ void updateSgrFile(int mode, int slotNum)
 
 void drawSolarmapRankImage(int rank)
 {
-	grs_bitmap* bm = RankBitmaps[rank - 1];
-	int x = grd_curcanv->cv_bitmap.bm_w - grd_curcanv->cv_bitmap.bm_w * 0.275;
-	int y = grd_curcanv->cv_bitmap.bm_h - grd_curcanv->cv_bitmap.bm_h * 0.84;
-	int h = LINE_SPACING * 0.7;
-	if (rank == 1 || rank == 15)
-		h *= 1.0806; // Make the E-rank bigger to account for the tilt, and X too because it's just small lol.
-	int w = h * 3;
+	grs_bitmap* bm = RankBitmaps[rank + 14];
+	int x, y, w, h = LINE_SPACING * 0.93;
+	y = grd_curcanv->cv_bitmap.bm_h - grd_curcanv->cv_bitmap.bm_h * 0.845;
+	if (GameArg.GfxHiresFNTAvailable) {
+		x = grd_curcanv->cv_bitmap.bm_w - grd_curcanv->cv_bitmap.bm_w * 0.265;
+		w = h * 1.25;
+	}
+	else {
+		x = grd_curcanv->cv_bitmap.bm_w - grd_curcanv->cv_bitmap.bm_w * 0.225;
+		w = h * 1.6;
+	}
 	ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
 }
 
@@ -713,18 +718,18 @@ int drawSmallRankImages(int* ranksList, listbox* lb)
 {
 	int listbox_draw(window * wind, listbox * lb);
 	int rval = listbox_draw(lb->wind, lb);
-
 	for (int i = lb->first_item; i < lb->first_item + LB_ITEMS_ON_SCREEN && i < lb->nitems; i++) {
 		int rank = adjustRanks(ranksList[i], 1);
-		if (rank == 0)
+		if (!rank)
 			continue;
-		grs_bitmap* bm = RankBitmaps[rank - 1];
-		int x = lb->box_x + lb->box_w - FSPACX(25); // align to right of listbox
+		grs_bitmap* bm = RankBitmaps[rank + 14];
+		int x = lb->box_x + lb->box_w - FSPACX(20); // align to right of listbox
 		int y = lb->box_y + (i - lb->first_item) * LINE_SPACING;
-		int h = LINE_SPACING * 0.7;
-		if (rank == 1 || rank == 15)
-			h *= 1.0806; // Make the E-rank bigger to account for the tilt, and X too because it's just small lol.
-		int w = h * 3;
+		int w, h = LINE_SPACING * 0.93;
+		if (GameArg.GfxHiresFNTAvailable)
+			w = h * 1.25;
+		else
+			w = h * 1.6;
 		ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
 	}
 	return rval;
@@ -968,7 +973,7 @@ void calculateAggregateRank(mle mission, int missionIndex)
 	Ranking.missionRanks[missionIndex] = totalRankPoints ? adjustRanks(playerRankPoints / totalRankPoints, 3) : 0;
 }
 
-void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int filter_blueship_wing, int rank) // An alternate version of ogl_loadbmtexture_f that loads a rank image instead of a bitmap from the pig.
+void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int rank) // An alternate version of ogl_loadbmtexture_f that loads a rank image instead of a bitmap from the pig.
 {
 	unsigned char* buf;
 	char* rankFilenames[15] = {
@@ -988,7 +993,7 @@ void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int filter_blueship_wing, 
 			"S",
 			"X"
 	};
-	const char* bitmapname = rankFilenames[rank];
+	const char* bitmapname = rankFilenames[rank % 15];
 
 	while (bm->bm_parent)
 		bm = bm->bm_parent;
@@ -1001,7 +1006,11 @@ void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int filter_blueship_wing, 
 		char filename[64];
 		png_data pdata;
 
-		sprintf(filename, "rankicons/%s.png", bitmapname);
+		const char* res = GameArg.GfxHiresFNTAvailable ? "high" : "low";
+		if (rank < 15)
+			sprintf(filename, "rankicons/%s/large/%s.png", res, bitmapname);
+		else
+			sprintf(filename, "rankicons/%s/small/%s.png", res, bitmapname);
 		con_printf(CON_NORMAL, "Loading %s\n", filename);
 		if (read_png(filename, &pdata))
 		{
@@ -1033,145 +1042,27 @@ void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int filter_blueship_wing, 
 			printf("Hey stupid, your rank images aren't working.\n");
 	}
 #endif
-	if (bm->gltexture == NULL) {
-		ogl_init_texture(bm->gltexture = ogl_get_free_texture(), bm->bm_w, bm->bm_h, ((bm->bm_flags & (BM_FLAG_TRANSPARENT | BM_FLAG_SUPER_TRANSPARENT)) ? OGL_FLAG_ALPHA : 0));
-	}
-	else {
-		if (bm->gltexture->handle > 0)
-			return;
-		if (bm->gltexture->w == 0) {
-			bm->gltexture->lw = bm->bm_w;
-			bm->gltexture->w = bm->bm_w;
-			bm->gltexture->h = bm->bm_h;
-		}
-	}
-
-	if (bm->bm_flags & BM_FLAG_RLE) {
-		unsigned char* dbits;
-		unsigned char* sbits;
-		int i, data_offset;
-
-		data_offset = 1;
-		if (bm->bm_flags & BM_FLAG_RLE_BIG)
-			data_offset = 2;
-
-		sbits = &bm->bm_data[4 + (bm->bm_h * data_offset)];
-		dbits = decodebuf;
-
-		for (i = 0; i < bm->bm_h; i++) {
-			gr_rle_decode(sbits, dbits);
-			if (bm->bm_flags & BM_FLAG_RLE_BIG)
-				sbits += (int)INTEL_SHORT(*((short*)&(bm->bm_data[4 + (i * data_offset)])));
-			else
-				sbits += (int)bm->bm_data[4 + i];
-			dbits += bm->bm_w;
-		}
-		buf = decodebuf;
-
-
-		if (Game_mode & GM_MULTI && Netgame.BlackAndWhitePyros) {
-			if (bm->bm_w == 64 && bm->bm_h == 64) {
-				char is_purple_tex1 = bitmapname && !strcmp(bitmapname, "ship6-4");
-				char is_purple_tex2 = bitmapname && !strcmp(bitmapname, "ship6-5");
-
-				if (is_purple_tex1 || is_purple_tex2) {
-					for (i = 0; i < bm->bm_h * bm->bm_w; i++) {
-						ubyte r = gr_current_pal[buf[i] * 3];
-						ubyte g = gr_current_pal[buf[i] * 3 + 1];
-						ubyte b = gr_current_pal[buf[i] * 3 + 2];
-
-						ubyte max = r;
-						if (g > max) { max = g; }
-						if (b > max) { max = b; }
-
-						if ((r > g * 6 / 5) && (g > b * 2)) {
-							int replace = gr_find_closest_color(max / 4, max / 10, max / 3);
-							buf[i] = replace;
-						}
-					}
-				}
-
-				char is_white_tex1 = bitmapname && !strcmp(bitmapname, "ship7-4");
-				char is_white_tex2 = bitmapname && !strcmp(bitmapname, "ship7-5");
-
-				if (is_white_tex1 || is_white_tex2) {
-					for (i = 0; i < bm->bm_h * bm->bm_w; i++) {
-						ubyte r = gr_current_pal[buf[i] * 3];
-						ubyte g = gr_current_pal[buf[i] * 3 + 1];
-						ubyte b = gr_current_pal[buf[i] * 3 + 2];
-
-						ubyte max = r;
-						if (g > max) { max = g; }
-						if (b > max) { max = b; }
-
-						max = max * 4 / 3;
-						if ((g > r * 4 / 3) && (g > b * 4 / 3)) {
-							int replace = gr_find_closest_color(max, max, max);
-							buf[i] = replace;
-						}
-					}
-				}
-
-				int lower_bound[24] = { 28,27,26,25,24,23,22,21,20,19,19,18,17,16,15,14,13,13,12,11,10,9,8 }; //bos
-				int upper_bound[24] = { 57,55,54,52,50,49,48,47,45,44,42,41,39,38,36,35,33,32,30,29,27,25,23 }; // fos
-				if (filter_blueship_wing && bm->bm_h == 64 && bm->bm_w == 64) {
-					for (i = 0; i < bm->bm_h * bm->bm_w; i++) {
-						int r = i / bm->bm_w;
-						int c = i % bm->bm_w;
-
-						int in_filter_area_1 = 0;
-						int in_filter_area_2 = 0;
-
-						if (r >= 2 && r <= 6) {
-							in_filter_area_1 = 1;
-						}
-
-						if (r >= 36 && r <= 58) {
-							if (lower_bound[r - 36] <= c && c <= upper_bound[r - 36]) {
-								in_filter_area_2 = 1;
-							}
-						}
-
-						if (in_filter_area_1) {
-							ubyte b = gr_current_pal[buf[i] * 3 + 2];
-							int replace = gr_find_closest_color(b / 2, b / 2, b);
-							buf[i] = replace;
-						}
-
-						if (in_filter_area_2) {
-							ubyte b = gr_current_pal[buf[i] * 3 + 2];
-							int replace = gr_find_closest_color(b, b, b * 2);
-							buf[i] = replace;
-						}
-					}
-					filter_blueship_wing = 0;
-				}
-			}
-		}
-	}
-	ogl_loadtexture(buf, 0, 0, bm->gltexture, bm->bm_flags, 0, texfilt);
-
-#ifdef OGL_MERGE
-	if (bm->bm_flags & BM_FLAG_SUPER_TRANSPARENT) {
-		unsigned char* mask;
-		int size = bm->bm_w * bm->bm_h;
-
-		if (bm->gltexture_mask == NULL)
-			ogl_init_texture(bm->gltexture_mask = ogl_get_free_texture(), bm->bm_w, bm->bm_h, OGL_FLAG_ALPHA);
-
-		MALLOC(mask, unsigned char, size);
-		for (int i = 0; i < size; i++)
-			mask[i] = buf[i] == 254 ? 255 : 0;
-		ogl_loadtexture(mask, 0, 0, bm->gltexture_mask, BM_FLAG_TRANSPARENT, 0, texfilt);
-		d_free(mask);
-	}
-#endif
 }
 
 void loadRankImages()
 {
-	for (int i = 0; i < 15; i++) {
-		RankBitmaps[i] = gr_create_bitmap(144, 48);
-		ogl_loadranktexture(RankBitmaps[i], GameCfg.TexFilt, 0, i);
+	// Load two sets of icons depending on font res.
+	// Load large icons (w1/h1), then small (w2/h2).
+	int w1 = 72;
+	int h1 = 24;
+	int w2 = 16;
+	int h2 = 10;
+	if (GameArg.GfxHiresFNTAvailable) {
+		w1 = 180;
+		h1 = 60;
+		w2 = 30;
+		h2 = 24;
+	}
+	for (int i = 0; i < 30; i++) {
+		if (i < 15)
+			RankBitmaps[i] = gr_create_bitmap(w1, h1);
+		else
+			RankBitmaps[i] = gr_create_bitmap(w2, h2);
+		ogl_loadranktexture(RankBitmaps[i], GameCfg.TexFilt, i);
 	}
 }

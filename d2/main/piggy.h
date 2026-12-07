@@ -76,7 +76,6 @@ char* piggy_game_bitmap_name(grs_bitmap *bmp);
 
 extern digi_sound GameSounds[MAX_SOUND_FILES];
 extern grs_bitmap GameBitmaps[MAX_BITMAP_FILES];
-extern grs_bitmap* RankBitmaps[15];
 extern ubyte GameBitmapFlags[MAX_BITMAP_FILES];
 
 

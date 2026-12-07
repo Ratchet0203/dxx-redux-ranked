@@ -5,27 +5,31 @@
 #include "weapon.h"
 #include "object.h"
 
+// Score thing.
 void updateMissedRngSpawn(object* obj);
 
 // Calculate scores and ranks.
 extern int doScoreResult(int mode, int update_warm_start_status, int level_num, char* mission_filename);
 extern int adjustRanks(int value, int mode);
+void calculateAggregateRank(mle mission, int missionIndex);
 
 // Do stuff with ranked records.
 extern void getLevelNameFromRankFile(int level_num, char* buffer);
 extern void initRankFiles(int level_num);
 
+// Do stuff with restarts.
 void InitiateRestart();
 void MakeRestartStuffCold();
 int checkForWarmStart();
 
+// Mod related menus.
 void do_rso_menu();
-
-extern int drawSmallRankImages(int* rankList, listbox* lb);
-void calculateAggregateRank(mle mission, int missionIndex);
 extern int do_best_ranks_menu();
 
+// Load rank images.
+extern int drawSmallRankImages(int* rankList, listbox* lb);
 extern void loadRankImages();
+grs_bitmap* RankBitmaps[30]; // Where the mod's rank image data is stored.
 
 typedef struct ranking { // This struct contains variables for the ranking system mod. Most of them don't have to be doubles. It's either for math compatibility or consistency.
 	int     deathCount;				    // Number of times the player died during the level.
