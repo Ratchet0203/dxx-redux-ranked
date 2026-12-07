@@ -430,9 +430,9 @@ void name_frame(automap *am)
 
 	gr_set_curfont(GAME_FONT);
 	gr_set_fontcolor(am->green_31,-1);
-	gr_printf((SWIDTH/64),(SHEIGHT/48),"%s", name_level_left);
+	gr_printf((SWIDTH/64),(SHEIGHT*0.03),"%s", name_level_left);
 	gr_get_string_size(name_level_right,&wr,&h,&aw);
-	gr_printf(grd_curcanv->cv_bitmap.bm_w-wr-(SWIDTH/64),(SHEIGHT/48),"%s", name_level_right);
+	gr_printf(grd_curcanv->cv_bitmap.bm_w-wr-(SWIDTH/64),(SHEIGHT*0.03),"%s", name_level_right);
 	
 	// Show how much of the level the player has done, if they've beaten it before.
 	if (Current_level_num > 0 ? Ranking.alreadyBeaten && !Ranking.modDisabled : Ranking.secretAlreadyBeaten && !Ranking.secretModDisabled) {
@@ -441,14 +441,14 @@ void name_frame(automap *am)
 
 		sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
 		gr_get_string_size(xoutofy, &wr, &h, &aw);
-		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT / 24), "%s", xoutofy);
+		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
 
 		if (levelPoints)
 			sprintf(complete, "%.2f%% complete", ((double)playerPoints / levelPoints) * 100);
 		else
 			sprintf(complete, "100.00%% complete");
 		gr_get_string_size(complete, &wr, &h, &aw);
-		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT / 16), "%s", complete);
+		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
 	}
 }
 
