@@ -214,14 +214,10 @@ int endlevel_handler(newmenu* menu, d_event* event, void* userdata) {
 			gr_palette_load(gr_palette);
 			show_fullscr(&menu->background);
 			grs_bitmap* bm = RankBitmaps[endlevel_current_rank];
-			int x = grd_curscreen->sc_w * (GameArg.GfxHiresFNTAvailable ? 0.4 : 0.425);
+			int x = grd_curscreen->sc_w * (GameArg.GfxHiresFNTAvailable ? 0.425 : 0.45);
 			int y = grd_curscreen->sc_h * 0.675;
-			int h = grd_curscreen->sc_h * 0.1125;
-			if (!endlevel_current_rank || endlevel_current_rank == 14)
-				h *= 1.0806; // Make E-rank bigger to compensate for the tilt, and X too because it's just small lol.
-			int w = 3 * h;
-			if (!endlevel_current_rank || endlevel_current_rank == 2 || endlevel_current_rank == 5 || endlevel_current_rank == 8 || endlevel_current_rank == 11 || endlevel_current_rank == 13 || endlevel_current_rank == 14)
-				x += w * 0.138888889; // Push the image right if it doesn't have a plus or minus, otherwise it won't be centered.
+			int h = grd_curscreen->sc_h * 0.16875;
+			int w = h * 1.5;
 			ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
 			grs_bitmap oldbackground = menu->background;
 			menu->background = transparent;
@@ -516,13 +512,15 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			if (mode == 2) {
 				Ranking.fromBestRanksButton = 1; // So exiting a level and immediately going back into one via best ranks menu doesn't cause a loop.
 				strcpy(m_str[c++], "\n\n\n");
-				sprintf(m_str[c++], "To next rank:\t%i", toNext);
+				if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
+					sprintf(m_str[c++], "To next rank:\t%i", toNext);
 				sprintf(m_str[c++], "Set on %s", timeOfScore);
 			}
 			else {
 				if (Ranking.cheated) {
 					strcpy(m_str[c++], "\n\n\n");
-					sprintf(m_str[c++], "To next rank:\t%i", toNext);
+					if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
+						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					sprintf(m_str[c++], "   Cheated, score not saved!   "); // Don't show vanilla score when cheating, as players already know it'll always be zero.
 				}
 				else {
@@ -570,7 +568,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 						sprintf(m_str[c++], "Saving error. Replay level.\n\n\n");
 						PHYSFS_close(fp);
 					}
-					sprintf(m_str[c++], "To next rank:\t%i", toNext);
+					if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
+						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score); // Show players' base game score at the end of each level, so they can still compete with it when using the mod.
 				}
 			}
@@ -1161,13 +1160,13 @@ void loadRankImages()
 {
 	// Load two sets of icons depending on font res.
 	// Load large icons (w1/h1), then small (w2/h2).
-	int w1 = 72;
-	int h1 = 24;
+	int w1 = 54;
+	int h1 = 36;
 	int w2 = 16;
 	int h2 = 10;
 	if (GameArg.GfxHiresFNTAvailable) {
-		w1 = 180;
-		h1 = 60;
+		w1 = 135;
+		h1 = 90;
 		w2 = 30;
 		h2 = 24;
 	}
