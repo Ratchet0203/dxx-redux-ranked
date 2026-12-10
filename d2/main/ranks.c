@@ -216,7 +216,7 @@ int endlevel_handler(newmenu* menu, d_event* event, void* userdata) {
 			show_fullscr(&menu->background);
 			grs_bitmap* bm = RankBitmaps[endlevel_current_rank];
 			int x = grd_curscreen->sc_w * (GameArg.GfxHiresFNTAvailable ? 0.425 : 0.45);
-			int y = grd_curscreen->sc_h * 0.675;
+			int y = grd_curscreen->sc_h * 0.72;
 			int h = grd_curscreen->sc_h * 0.16875;
 			int w = h * 1.5;
 			ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
@@ -436,9 +436,10 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			else if (deathCount + loadCount)
 				deathLoadPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
 		}
+		int noDamageBonus = 0;
 		if (deathCount == -1 && levelPoints) // No damage = +1 rank letter, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met.
-			deathLoadPoints += ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
-		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathLoadPoints;
+			noDamageBonus = ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
+		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathLoadPoints + noDamageBonus;
 
 		// Calculate rank based on how much of the max score the player achieved.
 		// X >= 125%, S = 100-124%, A = 75-99%, B = 50-74%, C = 25-49%, D = 0-24%, E < 0%
@@ -479,22 +480,21 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			sprintf(m_str[c++], "Time: %s/%s\t%i", timeText, parTimeString, timePoints);
 			sprintf(m_str[c++], "Hostages: %i/%i\t%i", playerHostages, levelHostages, hostagePoints);
 			sprintf(m_str[c++], "Skill: %s\t%i", diffnames[difficulty], skillPoints);
-			if (loadCount) {
-				if (deathCount == -1)
-					sprintf(m_str[c++], "No damage, Loads: %i\t%i", loadCount, deathLoadPoints);
-				else
+			// Death/load count, no damage and missedRngSpawn only show when they have score impact, to prevent information bloat.
+			if (deathCount == -1)
+				sprintf(m_str[c++], "No damage\t%i", noDamageBonus);
+			if (deathCount > 0) {
+				if (loadCount)
 					sprintf(m_str[c++], "Deaths: %i, Loads: %i\t%i", deathCount, loadCount, deathLoadPoints);
-			}
-			else {
-				if (deathCount == -1)
-					sprintf(m_str[c++], "No damage\t%i", deathLoadPoints);
 				else
 					sprintf(m_str[c++], "Deaths: %i\t%i", deathCount, deathLoadPoints);
 			}
+			else if (loadCount)
+					sprintf(m_str[c++], "Loads: %i\t%i", loadCount, deathLoadPoints);
 			if (missedRngSpawn < 0)
-				sprintf(m_str[c++], "Missed RNG spawn: \t%i\n", missedRngSpawn);
-			else
-				strcpy(m_str[c++], "\n");
+				sprintf(m_str[c++], "Missed RNG spawn: \t%i", missedRngSpawn);
+			while (c < 8) // Ensure that, no matter what information shows, the total score line is always in the same spot.
+				sprintf(m_str[c++], "");
 			if (warmStart)
 				sprintf(m_str[c++], "Total score\t* %i", score);
 			else
@@ -516,7 +516,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 				if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
 					sprintf(m_str[c++], "To next rank:\t%i", toNext);
 				else
-					sprintf(m_str[c++], "\n");
+					sprintf(m_str[c++], "");
 				sprintf(m_str[c++], "Set on %s", timeOfScore);
 			}
 			else {
@@ -525,7 +525,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					else
-						sprintf(m_str[c++], "\n");
+						sprintf(m_str[c++], "");
 					sprintf(m_str[c++], "   Cheated, score not saved!   "); // Don't show vanilla score when cheating, as players already know it'll always be zero.
 				}
 				else {
@@ -576,7 +576,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					else
-						sprintf(m_str[c++], "\n");
+						sprintf(m_str[c++], "");
 					sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score); // Show players' base game score at the end of each level, so they can still compete with it when using the mod.
 				}
 			}
