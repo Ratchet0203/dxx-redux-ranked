@@ -515,6 +515,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 				strcpy(m_str[c++], "\n\n\n");
 				if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
 					sprintf(m_str[c++], "To next rank:\t%i", toNext);
+				else
+					sprintf(m_str[c++], "\n");
 				sprintf(m_str[c++], "Set on %s", timeOfScore);
 			}
 			else {
@@ -522,6 +524,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					strcpy(m_str[c++], "\n\n\n");
 					if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
+					else
+						sprintf(m_str[c++], "\n");
 					sprintf(m_str[c++], "   Cheated, score not saved!   "); // Don't show vanilla score when cheating, as players already know it'll always be zero.
 				}
 				else {
@@ -571,6 +575,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					}
 					if (rank < 15) // Don't show to next rank text for X-rank since there is no next.
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
+					else
+						sprintf(m_str[c++], "\n");
 					sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score); // Show players' base game score at the end of each level, so they can still compete with it when using the mod.
 				}
 			}
