@@ -16,6 +16,7 @@
 #ifdef OGL
 #include "ogl_init.h"
 #endif
+#include "time.h"
 
 extern int Missile_gun;
 extern fix StartingShields;
