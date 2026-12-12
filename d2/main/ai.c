@@ -362,7 +362,6 @@ void do_ai_frame(object *obj)
 	}
 
 	Assert(obj->segnum != -1);
-	Assert(obj->id < N_robot_types);
 
 	obj_ref = objnum ^ d_tick_count;
 

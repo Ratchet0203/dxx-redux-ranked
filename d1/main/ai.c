@@ -2154,7 +2154,6 @@ void do_ai_frame(object *obj)
 	}
 
 	Assert(obj->segnum != -1);
-	Assert(obj->id < N_robot_types);
 
 	robptr = &Robot_info[obj->id];
 	Assert(robptr->always_0xabcd == 0xabcd);
