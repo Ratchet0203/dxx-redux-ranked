@@ -379,7 +379,6 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			double seconds = playerTime - minutes * 60;
 			int parMinutes = parTime / 60;
 			int parSeconds = parTime % 60;
-			char* diffnames[5] = { "Trainee", "Rookie", "Hotshot", "Ace", "Insane" };
 			char timeText[256];
 			char parTimeString[256];
 			if (seconds < 10 || seconds == 60)
@@ -393,7 +392,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			sprintf(m_str[c++], "Score: %i/%i\t%i", playerPoints, levelPoints, playerPoints);
 			sprintf(m_str[c++], "Time: %s/%s\t%i", timeText, parTimeString, timePoints);
 			sprintf(m_str[c++], "Hostages: %i/%i\t%i", playerHostages, levelHostages, hostagePoints);
-			sprintf(m_str[c++], "Skill: %s\t%i", diffnames[difficulty], skillPoints);
+			sprintf(m_str[c++], "Skill: %s\t%i", MENU_DIFFICULTY_TEXT(difficulty), skillPoints);
 			// Death/load count, no damage and missedRngSpawn only show when they have score impact, to prevent information bloat.
 			if (deathCount == -1)
 				sprintf(m_str[c++], "No damage\t%i", noDamageBonus);
