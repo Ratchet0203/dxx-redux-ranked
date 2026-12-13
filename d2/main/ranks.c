@@ -412,7 +412,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		// Energy, shield and ship bonuses have been removed due to being unreliable indicators of player performance. To make up for missing ship bonus, extra life powerups now give 10000 level score.
 		// Any points from randomly dropped bots that aren't killed go in a separate penalty to keep the score requirements for levels consistent no matter what bots drop.
 		// Time bonus starts at twice the max level + hostage scores, and has a half life of the par time.
-		// Hostage points are the same as they were in vanilla, with full rescue bonus being merged into it, except the difficulty multiplier is 8/9/10/11/12 out of 12, rather than 1/2/3/4/5 out of 5.
+		// Hostage bonus is 5000 points per hostage exited. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, or difficulty multiplier, to keep mod scoring balanced.
 		// Skill bonus is the same as vanilla, except both games have Descent 2's difficulty multiplier, but Rookie's has half of Hotshot's instead of 0, to incentivize playing all five difficulties.
 		// It's also based on time and hostage points as well, not just level points. The difficulty multiplier is 0/0.125/0.25/0.375/0.5.
 		// All above ensures that 100% level+hostage points at par with no deaths will always give you exactly enough for B+/A-/A/A+/S (unless no damage).
@@ -421,8 +421,6 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		// NOTE: Vanilla score is still tracked in the background to increment lives and submit to the high scores board as normal. It's just hidden most of the time.
 		int timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
 		int hostagePoints = playerHostages * 5000;
-		if (playerHostages < levelHostages)
-			hostagePoints /= 3;
 		int skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0)));
 		missedRngSpawn = min(floor(missedRngSpawn * ((difficulty + 8) / 8.0)), 0); // Add skill bonus multiplier here instead of in the record file at results, in case we wanna change the multiplier.
 		int deathLoadPoints = 0;
