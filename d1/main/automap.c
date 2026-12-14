@@ -257,7 +257,7 @@ void name_frame(automap* am)
 	// Show how much of the level the player has done, if they've beaten it before.
 	if (Ranking.alreadyBeaten && !Ranking.modDisabled) {
 		int playerPoints = Ranking.rankScore;
-		int levelPoints = ((Ranking.maxScore / 3) - Ranking.num_hostages * 5000) - Ranking.missedRngSpawn;
+		int levelPoints = ((Ranking.maxScore / 3) - Ranking.num_hostages * 5000) - Ranking.missedRngPoints;
 
 		sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
 		gr_get_string_size(xoutofy, &wr, &h, &aw);

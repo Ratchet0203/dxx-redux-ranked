@@ -1807,7 +1807,7 @@ void StartNewLevel(int level_num)
 	Ranking.runSaves = 0;
 	Ranking.excludePoints = 0;
 	Ranking.rankScore = 0;
-	Ranking.missedRngSpawn = 0;
+	Ranking.missedRngPoints = 0;
 	Ranking.modDisabled = 0;
 	Ranking.level_time = 0; // Set this to 0 despite it going unused until set to time_level, so we can save a variable when telling the in-game timer which time variable to display.
 	Ranking.fromBestRanksButton = 2; // So the result screen knows it's not just viewing record details.

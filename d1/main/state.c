@@ -1074,7 +1074,7 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &Ranking.excludePoints, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.maxScore, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.parTime, sizeof(int), 1);
-		PHYSFS_write(fp, &Ranking.missedRngSpawn, sizeof(int), 1);
+		PHYSFS_write(fp, &Ranking.missedRngPoints, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.alreadyBeaten, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.warmStart, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.noDamage, sizeof(int), 1);
@@ -1562,7 +1562,7 @@ RetryObjectLoading:
 		PHYSFS_read(fp, &Ranking.excludePoints, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.maxScore, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.parTime, sizeof(int), 1);
-		PHYSFS_read(fp, &Ranking.missedRngSpawn, sizeof(int), 1);
+		PHYSFS_read(fp, &Ranking.missedRngPoints, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.alreadyBeaten, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.warmStart, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.noDamage, sizeof(int), 1);

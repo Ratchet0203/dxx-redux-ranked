@@ -29,18 +29,18 @@ extern int Omega_charge;
 // This is the average of all official levels' par times across all difficulties, rounded up to the nearest five seconds.
 #define DEATH_PENALTY_LENGTH_FACTOR 360 // This value is out of date, and will be changed right before 1.1.2's release.
 
-void updateMissedRngSpawn(object* obj)
+void updateMissedRngPoints(object* obj)
 {
 	if (obj->matcen_creator || obj->flags & OF_OBJECT_DROPPED) {
 		if (Current_level_num > 0) {
 			Ranking.excludePoints += Robot_info[obj->id].score_value;
 			if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
-				Ranking.missedRngSpawn += Robot_info[obj->id].score_value;
+				Ranking.missedRngPoints += Robot_info[obj->id].score_value;
 		}
 		else {
 			Ranking.secretExcludePoints += Robot_info[obj->id].score_value;
 			if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
-				Ranking.secretMissedRngSpawn += Robot_info[obj->id].score_value;
+				Ranking.secretMissedRngPoints += Robot_info[obj->id].score_value;
 		}
 	}
 }
@@ -69,7 +69,7 @@ void resetSecretRankedStuff()
 	Ranking.secretlevel_time = 0;
 	Ranking.secretExcludePoints = 0;
 	Ranking.secretRankScore = 0;
-	Ranking.secretMissedRngSpawn = 0;
+	Ranking.secretMissedRngPoints = 0;
 	Ranking.secret_hostages_on_board = 0;
 	Ranking.secretNoDamage = 1;
 	First_secret_visit = 1;
@@ -122,7 +122,7 @@ void UpdateRestartStuff(int is_secret)
 		RestartLevel.secret_hostages_on_board = Ranking.secret_hostages_on_board;
 		RestartLevel.secretDeathCount = Ranking.secretDeathCount;
 		RestartLevel.secretModDisabled = Ranking.secretModDisabled;
-		RestartLevel.secretMissedRngSpawn = Ranking.secretMissedRngSpawn;
+		RestartLevel.secretMissedRngPoints = Ranking.secretMissedRngPoints;
 		RestartLevel.secretNoDamage = Ranking.secretNoDamage;
 	}
 }
@@ -339,7 +339,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		int playerHostages = Players[Player_num].hostages_on_board;
 		int deathCount = Ranking.noDamage ? -1 : Ranking.deathCount;
 		int loadCount = Ranking.loadCount;
-		int missedRngSpawn = Ranking.missedRngSpawn;
+		int missedRngPoints = Ranking.missedRngPoints;
 		int maxScore = Ranking.maxScore;
 		int warmStart = Ranking.warmStart;
 		int difficulty = Difficulty_level;
@@ -378,7 +378,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					PHYSFSX_fgets(buffer, 256, fp);
 					deathCount = atoi(buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
-					missedRngSpawn = atoi(buffer);
+					missedRngPoints = atoi(buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
 					sprintf(levelName, buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
@@ -403,7 +403,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			playerHostages = Ranking.secret_hostages_on_board;
 			deathCount = Ranking.secretNoDamage ? -1 : Ranking.secretDeathCount;
 			loadCount = Ranking.secretLoadCount;
-			missedRngSpawn = Ranking.secretMissedRngSpawn;
+			missedRngPoints = Ranking.secretMissedRngPoints;
 			maxScore = Ranking.secretMaxScore;
 			warmStart = 0;
 		}
@@ -422,7 +422,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		int timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
 		int hostagePoints = playerHostages * 5000;
 		int skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0)));
-		missedRngSpawn = min(floor(missedRngSpawn * ((difficulty + 8) / 8.0)), 0); // Add skill bonus multiplier here instead of in the record file at results, in case we wanna change the multiplier.
+		missedRngPoints = min(floor(missedRngPoints * ((difficulty + 8) / 8.0)), 0); // Add skill bonus multiplier here instead of in the record file at results, in case we wanna change the multiplier.
 		int deathLoadPoints = 0;
 		double effectiveDeathLoadCount = max(0, deathCount) + loadCount; // A load, in terms of score, is equivalent to a death.
 		if (effectiveDeathLoadCount) {
@@ -437,7 +437,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		int noDamageBonus = 0;
 		if (deathCount == -1 && levelPoints) // No damage = +1 rank letter, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met.
 			noDamageBonus = ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
-		int score = playerPoints + skillPoints + timePoints + missedRngSpawn + hostagePoints + deathLoadPoints + noDamageBonus;
+		int score = playerPoints + skillPoints + timePoints + missedRngPoints + hostagePoints + deathLoadPoints + noDamageBonus;
 
 		// Calculate rank based on how much of the max score the player achieved.
 		// X >= 125%, S = 100-124%, A = 75-99%, B = 50-74%, C = 25-49%, D = 0-24%, E < 0%
@@ -477,7 +477,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			sprintf(m_str[c++], "Time: %s/%s\t%i", timeText, parTimeString, timePoints);
 			sprintf(m_str[c++], "Hostages: %i/%i\t%i", playerHostages, levelHostages, hostagePoints);
 			sprintf(m_str[c++], "Skill: %s\t%i", MENU_DIFFICULTY_TEXT(difficulty), skillPoints);
-			// Death/load count, no damage and missedRngSpawn only show when they have score impact, to prevent information bloat.
+			// Death/load count, no damage and missedRngPoints only show when they have score impact, to prevent information bloat.
 			if (deathCount == -1)
 				sprintf(m_str[c++], "No damage\t%i", noDamageBonus);
 			if (deathCount > 0) {
@@ -488,8 +488,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			}
 			else if (loadCount)
 					sprintf(m_str[c++], "Loads: %i\t%i", loadCount, deathLoadPoints);
-			if (missedRngSpawn < 0)
-				sprintf(m_str[c++], "Missed RNG spawn: \t%i", missedRngSpawn);
+			if (missedRngPoints < 0)
+				sprintf(m_str[c++], "Missed RNG points: \t%i", missedRngPoints);
 			while (c < 8) // Ensure that, no matter what information shows, the total score line is always in the same spot.
 				sprintf(m_str[c++], "");
 			if (warmStart)
@@ -550,7 +550,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 							PHYSFSX_printf(temp, "%i\n", playerHostages);
 							PHYSFSX_printf(temp, "%i\n", difficulty);
 							PHYSFSX_printf(temp, "%i\n", deathCount);
-							PHYSFSX_printf(temp, "%i\n", missedRngSpawn);
+							PHYSFSX_printf(temp, "%i\n", missedRngPoints);
 							PHYSFSX_printf(temp, "%s\n", levelName);
 							PHYSFSX_printf(temp, "%s", ctime(&timeOfScore));
 							PHYSFSX_printf(temp, "%i\n", warmStart);
@@ -683,7 +683,7 @@ void InitiateRestart()
 		Ranking.secret_hostages_on_board = RestartLevel.secret_hostages_on_board;
 		Ranking.secretDeathCount = RestartLevel.secretDeathCount;
 		Ranking.secretModDisabled = RestartLevel.secretModDisabled;
-		Ranking.secretMissedRngSpawn = RestartLevel.secretMissedRngSpawn;
+		Ranking.secretMissedRngPoints = RestartLevel.secretMissedRngPoints;
 		Ranking.secretNoDamage = RestartLevel.secretNoDamage;
 		RestartLevel.restarts++;
 	}

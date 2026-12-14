@@ -1130,7 +1130,7 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &Ranking.excludePoints, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.maxScore, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.parTime, sizeof(int), 1);
-		PHYSFS_write(fp, &Ranking.missedRngSpawn, sizeof(int), 1);
+		PHYSFS_write(fp, &Ranking.missedRngPoints, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.alreadyBeaten, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.warmStart, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.cheated, sizeof(int), 1);
@@ -1145,7 +1145,7 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &Ranking.secretlast_score, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secret_hostages_on_board, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secretParTime, sizeof(int), 1);
-		PHYSFS_write(fp, &Ranking.secretMissedRngSpawn, sizeof(int), 1);
+		PHYSFS_write(fp, &Ranking.secretMissedRngPoints, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secretAlreadyBeaten, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secretNoDamage, sizeof(int), 1);
 		PHYSFS_write(fp, &Ranking.secret_num_hostages, sizeof(int), 1);
@@ -1171,7 +1171,7 @@ int state_save_all_sub(char *filename, char *desc)
 		PHYSFS_write(fp, &RestartLevel.secretlast_score, sizeof(int), 1);
 		PHYSFS_write(fp, &RestartLevel.secret_hostages_on_board, sizeof(int), 1);
 		PHYSFS_write(fp, &RestartLevel.secretDeathCount, sizeof(int), 1);
-		PHYSFS_write(fp, &RestartLevel.secretMissedRngSpawn, sizeof(int), 1);
+		PHYSFS_write(fp, &RestartLevel.secretMissedRngPoints, sizeof(int), 1);
 		PHYSFS_write(fp, &RestartLevel.secretNoDamage, sizeof(int), 1);
 		PHYSFS_write(fp, &RestartLevel.secretLevelExitedYet, sizeof(int), 1);
 
@@ -1819,7 +1819,7 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		PHYSFS_read(fp, &Ranking.excludePoints, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.maxScore, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.parTime, sizeof(int), 1);
-		PHYSFS_read(fp, &Ranking.missedRngSpawn, sizeof(int), 1);
+		PHYSFS_read(fp, &Ranking.missedRngPoints, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.alreadyBeaten, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.warmStart, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.cheated, sizeof(int), 1);
@@ -1834,7 +1834,7 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		PHYSFS_read(fp, &Ranking.secretlast_score, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secret_hostages_on_board, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secretParTime, sizeof(int), 1);
-		PHYSFS_read(fp, &Ranking.secretMissedRngSpawn, sizeof(int), 1);
+		PHYSFS_read(fp, &Ranking.secretMissedRngPoints, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secretAlreadyBeaten, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secretNoDamage, sizeof(int), 1);
 		PHYSFS_read(fp, &Ranking.secret_num_hostages, sizeof(int), 1);
@@ -1859,7 +1859,7 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		PHYSFS_read(fp, &RestartLevel.secretlast_score, sizeof(int), 1);
 		PHYSFS_read(fp, &RestartLevel.secret_hostages_on_board, sizeof(int), 1);
 		PHYSFS_read(fp, &RestartLevel.secretDeathCount, sizeof(int), 1);
-		PHYSFS_read(fp, &RestartLevel.secretMissedRngSpawn, sizeof(int), 1);
+		PHYSFS_read(fp, &RestartLevel.secretMissedRngPoints, sizeof(int), 1);
 		PHYSFS_read(fp, &RestartLevel.secretNoDamage, sizeof(int), 1);
 		PHYSFS_read(fp, &RestartLevel.secretLevelExitedYet, sizeof(int), 1);
 

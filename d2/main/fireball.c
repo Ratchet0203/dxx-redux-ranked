@@ -180,7 +180,7 @@ object *object_create_explosion_sub(object *objp, short segnum, vms_vector * pos
 
 									if (apply_damage_to_robot(obj0p, damage, parent))
 										if (objp != NULL) {
-											updateMissedRngSpawn(obj0p);
+											updateMissedRngPoints(obj0p);
 											if (!(parent == Players[Player_num].objnum)) {
 												if (Current_level_num > 0)
 													Ranking.excludePoints -= Robot_info[obj0p->id].score_value;
@@ -1386,7 +1386,7 @@ void do_explosion_sequence(object *obj)
 			if (del_obj->contains_type == OBJ_POWERUP)
 				maybe_replace_powerup_with_energy(del_obj);
 			object_dropped_randomly = 0; // Fixed drops, so don't set the no score flag.
-			fireball_matcen_hack = 0; // Set the child's matcen value to the parent's, so Ranking.missedrngspawn functions right.
+			fireball_matcen_hack = 0; // Set the child's matcen value to the parent's, so Ranking.missedRngPoints functions right.
 			object_create_egg(del_obj);
 		} else if ((del_obj->type == OBJ_ROBOT) && !(Game_mode & GM_MULTI)) { // Multiplayer handled outside this code!!
 			robot_info* robptr = &Robot_info[del_obj->id];
@@ -1397,16 +1397,16 @@ void do_explosion_sequence(object *obj)
 					del_obj->contains_id = robptr->contains_id;
 					if (!del_obj->matcen_creator && robptr->contains_type == OBJ_ROBOT) {
 						if (Current_level_num > 0)
-							Ranking.missedRngSpawn -= Robot_info[del_obj->contains_id].score_value * del_obj->contains_count;
+							Ranking.missedRngPoints -= Robot_info[del_obj->contains_id].score_value * del_obj->contains_count;
 						else
-							Ranking.secretMissedRngSpawn -= Robot_info[del_obj->contains_id].score_value * del_obj->contains_count;
+							Ranking.secretMissedRngPoints -= Robot_info[del_obj->contains_id].score_value * del_obj->contains_count;
 					}
 					maybe_replace_powerup_with_energy(del_obj);
 					if (robptr->contains_prob == 16)
 						object_dropped_randomly = 0; // Drops with 100% chance are effectively fixed drops, so treat them as such.
 					else
 						object_dropped_randomly = 1; // Random drops, so set the no score flag.
-					fireball_matcen_hack = del_obj->matcen_creator; // Set the child's matcen value to the parent's, so Ranking.missedrngspawn functions right.
+					fireball_matcen_hack = del_obj->matcen_creator; // Set the child's matcen value to the parent's, so Ranking.missedRngPoints functions right.
 					object_create_egg(del_obj);
 				}
 			}

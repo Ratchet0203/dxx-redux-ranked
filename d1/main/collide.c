@@ -160,7 +160,7 @@ void apply_force_damage(object *obj,fix force,object *other_obj)
 			}
 
 			if (result) {
-				updateMissedRngSpawn(obj);
+				updateMissedRngPoints(obj);
 				if (!(other_obj->ctype.laser_info.parent_signature == ConsoleObject->signature)) {
 					Ranking.excludePoints -= Robot_info[obj->id].score_value;
 					add_points_to_score(0);
@@ -1006,7 +1006,7 @@ void collide_robot_and_weapon( object * robot, object * weapon, vms_vector *coll
 			if (! apply_damage_to_robot(robot, damage, weapon->ctype.laser_info.parent_num))
 				bump_two_objects(robot, weapon, 0);		//only bump if not dead. no damage from bump
 			else if (weapon->ctype.laser_info.parent_signature == ConsoleObject->signature || !(Game_mode & GM_MULTI_COOP)) {
-				updateMissedRngSpawn(robot);
+				updateMissedRngPoints(robot);
 				add_points_to_score(Robot_info[robot->id].score_value);
 			}
 		}
