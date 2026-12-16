@@ -770,7 +770,7 @@ int ranks_menu_handler(listbox* lb, d_event* event, void* userdata)
 			else {
 				char buffer[LEVEL_NAME_LEN];
 				getLevelNameFromRankFile(citem + 1, buffer);
-				if (stricmp(buffer, "???")) { // Let's hope nobody names a level ??? lol.
+				if (stricmp(buffer, "???")) { // Let's hope nobody names a secret level ??? lol.
 					if (!do_difficulty_menu())
 						return 1;
 					StartNewGame(Current_mission->last_level - (citem + 1));

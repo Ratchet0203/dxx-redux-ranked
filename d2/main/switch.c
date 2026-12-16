@@ -51,6 +51,7 @@ COPYRIGHT 1993-1999 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 
 trigger Triggers[MAX_TRIGGERS];
 int Num_triggers;
+extern int Entered_from_level;
 
 //link Links[MAX_WALL_LINKS];
 //int Num_links;
@@ -358,7 +359,7 @@ void do_il_off(sbyte trigger_num)
   	}
 }
 
-extern void EnterSecretLevel(void);
+extern void EnterSecretLevel(int level_override);
 extern void ExitSecretLevel(void);
 extern int p_secret_level_destroyed(void);
 
@@ -409,7 +410,14 @@ int check_trigger_sub(int trigger_num, int pnum,int shot)
 				{
 					start_endlevel_sequence();
 				} else {
-					ExitSecretLevel();
+					if (Entered_from_level || Control_center_destroyed)
+						ExitSecretLevel();
+					else {
+						// Player entered from title screen.
+						HUD_init_message_literal(HM_DEFAULT, "No level to return to!");
+						digi_play_sample(SOUND_BAD_SELECTION, F1_0);
+						break;
+					}
 				}
 				return 1;
 			} else {
@@ -459,7 +467,7 @@ int check_trigger_sub(int trigger_num, int pnum,int shot)
 
 			digi_stop_digi_sounds();
 
-			EnterSecretLevel();
+			EnterSecretLevel(0);
 			Control_center_destroyed = 0;
 			Ranking.freezeTimer = 0;
 			return 1;

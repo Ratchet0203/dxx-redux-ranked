@@ -21,6 +21,8 @@ extern void initRankFiles(int level_num);
 void InitiateRestart();
 void MakeRestartStuffCold();
 int checkForWarmStart();
+void resetSecretRankedStuff();
+void UpdateRestartStuff(int is_secret);
 
 // Mod related menus.
 void do_rso_menu();

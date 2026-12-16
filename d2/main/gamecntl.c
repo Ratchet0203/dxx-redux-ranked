@@ -789,7 +789,7 @@ int HandleSystemKey(int key)
 				int allow_loadsave = !(Game_mode & GM_MULTI) || (Game_mode & GM_MULTI_COOP);
 				// If the mod is disabled, don't show the restart level button. 
 				int modDisabled = Current_level_num > 0 ? Ranking.modDisabled : Ranking.secretModDisabled;
-				if (modDisabled || (Current_level_num < 0 && RestartLevel.secretLevelExitedYet)) {
+				if (modDisabled || (Current_level_num < 0 && (RestartLevel.secretLevelExitedYet || Player_is_dead))) {
 					choice = allow_loadsave ?
 						nm_messagebox(NULL, 4, "Abort Game", TXT_OPTIONS_, "Save Game...", TXT_LOAD_GAME, "Game menu") :
 						nm_messagebox(NULL, 2, "Abort Game", TXT_OPTIONS_, "Game menu");

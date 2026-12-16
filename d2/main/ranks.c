@@ -24,6 +24,7 @@ extern fix StartingShields;
 extern unsigned char decodebuf[1024 * 1024];
 extern int First_secret_visit;
 extern int Omega_charge;
+extern int Entered_from_level;
 
 // The penalty for dying/loading should scale with the level's par time, so longer levels are more forgiving and vice versa.
 // This is the average of all official levels' par times across all difficulties, rounded up to the nearest five seconds.
@@ -229,15 +230,12 @@ int endlevel_handler(newmenu* menu, d_event* event, void* userdata) {
 			return ret;
 		case EVENT_NEWMENU_SELECTED:
 			if (Ranking.fromBestRanksButton == 1) {
-				if (Ranking.startingLevel < 0) {
-					nm_messagebox(NULL, 1, "Ok", "Can't start on secret level!\nTry saving before teleporter.");
+				if (!do_difficulty_menu())
 					return 1;
-				}
-				else {
-					if (!do_difficulty_menu())
-						return 1;
-					StartNewGame(Ranking.startingLevel);
-				}
+				// Set these values right in case we're entering a secret level.
+				First_secret_visit = 1;
+				Entered_from_level = 0;
+				StartNewGame(Ranking.startingLevel);
 				break;
 			}
 		}
@@ -900,8 +898,20 @@ int ranks_menu_handler(listbox* lb, d_event* event, void* userdata)
 				doScoreResult(2, 1, Current_mission->last_level - (citem + 1), Current_mission->filename);
 			}
 			else {
-				nm_messagebox(NULL, 1, "Ok", "Can't start on secret level!\nTry saving in front of teleporter.");
-				return 1;
+				char buffer[LEVEL_NAME_LEN];
+				getLevelNameFromRankFile(citem + 1, buffer);
+				if (stricmp(buffer, "???")) { // Let's hope nobody names a secret level ??? lol.
+					if (!do_difficulty_menu())
+						return 1;
+					// Set these values right in case we're entering a secret level.
+					First_secret_visit = 1;
+					Entered_from_level = 0;
+					StartNewGame(Current_mission->last_level - (citem + 1));
+				}
+				else {
+					nm_messagebox(NULL, 1, "Ok", "Find the secret level first!");
+					return 1;
+				}
 			}
 		}
 		break;

@@ -117,7 +117,7 @@ void DoEndGame(void);
 void AdvanceLevel(int secret_flag);
 void StartLevel(int random);
 void filter_objects_from_level();
-
+extern void EnterSecretLevel(int level_override);
 
 
 
@@ -850,8 +850,11 @@ void StartNewGame(int start_level)
 	N_players = 1;
 
 	RestartLevel.updateRestartStuff = 1; // So the player doesn't restart with 0 in every field.
-	if (start_level < 0)
-		StartNewLevelSecret(start_level, 0);
+	if (start_level < 0) {
+		Control_center_destroyed = 0; // To avoid breaking portal logic.
+		EnterSecretLevel(start_level);
+		game();
+	}
 	else
 		StartNewLevel(start_level);
 
@@ -866,8 +869,6 @@ void StartNewGame(int start_level)
 //called when the player is starting a level (new game or new ship)
 void StartSecretLevel()
 {
-	Assert(!Player_is_dead);
-
 	InitPlayerPosition(0);
 
 	verify_console_object();
@@ -1076,6 +1077,12 @@ void ExitSecretLevel(void)
 	else if (Ranking.secretModDisabled == 0) // Don't show people with mod disabled a result screen for secret levels, as that's not in the vanilla game.
 		doScoreResult(0, 0, Current_level_num, Current_mission->filename);
 
+	if (!Entered_from_level) {
+		// If we entered this secret level from the best ranks menu, boot player back to title.
+		window_close(Game_wind);
+		return;
+	}
+
 	if (RestartLevel.isResults < 2) { // If the player wants to restart the secret level, don't trigger the code that takes them back to the base one.
 		RestartLevel.secretLevelExitedYet = 1;
 
@@ -1132,7 +1139,7 @@ void do_cloak_invul_secret_stuff(fix64 old_gametime)
 //	Called from switch.c when player passes through secret exit.  That means he was on a non-secret level and he
 //	is passing to the secret level.
 //	Do a savegame.
-void EnterSecretLevel(void)
+void EnterSecretLevel(int level_override)
 {
 	int i;
 
@@ -1143,14 +1150,17 @@ void EnterSecretLevel(void)
 
 	digi_play_sample( SOUND_SECRET_EXIT, F1_0 );	// after above call which stops all sounds
 	
-	Entered_from_level = Current_level_num;
+	if (level_override)
+		Entered_from_level = 0;
+	else
+		Entered_from_level = Current_level_num;
 
 	if (Control_center_destroyed) {
 		Ranking.level_time = Players[Player_num].hours_level * 3600 + f2fl(Players[Player_num].time_level);
 		doScoreResult(0, 0, Current_level_num, Current_mission->filename);
 	}
 
-	if (Newdemo_state != ND_STATE_PLAYBACK)
+	if ((Newdemo_state != ND_STATE_PLAYBACK) && !level_override)
 		state_save_all(1, NULL, 0);	//	Not between levels (ie, save all), IS a secret level, NO filename override
 
 	//	Find secret level number to go to, stuff in Next_level_num.
@@ -1166,6 +1176,9 @@ void EnterSecretLevel(void)
 	if (! (i<-Last_secret_level))		//didn't find level, so must be last
 		Next_level_num = Last_secret_level;
 
+	if (level_override)
+		Next_level_num = level_override;
+
 	// NMN 04/09/07  Do a REAL start level routine if we are playing a D1 level so we have
 	//               briefings
 	if (EMULATING_D1)
@@ -1178,7 +1191,8 @@ void EnterSecretLevel(void)
 			StartNewLevel(Current_level_num);
 		else {
 			if (First_secret_visit) {
-				do_screen_message(TXT_SECRET_EXIT);
+				if (!level_override)
+					do_screen_message(TXT_SECRET_EXIT);
 				RestartLevel.secretLevelExitedYet = 0;
 				RestartLevel.secretRestarts = 0;
 				resetSecretRankedStuff();
@@ -1421,6 +1435,12 @@ void DoPlayerDead()
 		}
 	}
 
+	if (!(Entered_from_level || Control_center_destroyed)) {
+		// If we entered this secret level from the best ranks menu, boot player back to title.
+		window_close(Game_wind);
+		return;
+	}
+
 	if ( Control_center_destroyed ) {
 
 		//clear out stuff so no bonus
@@ -1435,6 +1455,11 @@ void DoPlayerDead()
 		if (Current_level_num < 0) {
 			if (!Ranking.secretModDisabled) // Don't show the result screen for secret levels if the mod is disabed, as that's not in the vanilla game.
 				doScoreResult(0, 0, Current_level_num, Current_mission->filename);
+			if (!Entered_from_level) {
+				// If we entered this secret level from the best ranks menu, boot player back to title.
+				window_close(Game_wind);
+				return;
+			}
 			if (PHYSFSX_exists(SECRETB_FILENAME,0))
 			{
 				do_screen_message(TXT_SECRET_RETURN);
