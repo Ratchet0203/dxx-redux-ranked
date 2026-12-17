@@ -1071,7 +1071,7 @@ void respond_to_objective_partime(partime_objective objective, int index)
 				if (obj->id == POW_QUAD_FIRE)
 					ParTime.hasQuads = 0;
 				if (obj->id == POW_EXTRA_LIFE)
-					Ranking.maxScore += 10000;
+					Ranking.maxScore += EXTRA_LIFE_SCORE;
 			}
 		}
 		if (obj->type == OBJ_ROBOT || obj->type == OBJ_CNTRLCEN) { // We don't fight keys, hostages or weapons.
@@ -1164,7 +1164,7 @@ void respond_to_objective_partime(partime_objective objective, int index)
 						if (obj->contains_id == POW_VULCAN_AMMO)
 							ParTime.vulcanAmmo += (STARTING_VULCAN_AMMO / 2) * obj->contains_count;
 						if (obj->contains_id == POW_EXTRA_LIFE)
-							Ranking.maxScore += 10000 * obj->contains_count;
+							Ranking.maxScore += EXTRA_LIFE_SCORE * obj->contains_count;
 					}
 				}
 				else if (robInfo->contains_count > 0)
@@ -1485,13 +1485,13 @@ void calculateParTime() // Here is where we have an algorithm run a simulated pa
 							if (Objects[i].contains_type == OBJ_ROBOT)
 								bossScore += Robot_info[Objects[i].contains_id].score_value * Objects[i].contains_count;
 							if (Objects[i].contains_type == OBJ_POWERUP && Objects[i].contains_id == POW_EXTRA_LIFE)
-								bossScore += Objects[i].contains_count * 10000;
+								bossScore += Objects[i].contains_count * EXTRA_LIFE_SCORE;
 						}
 						else if (robInfo->contains_count > 0) {
 							if (robInfo->contains_type == OBJ_ROBOT)
 								bossScore += Robot_info[Objects[i].contains_id].score_value * Objects[i].contains_count;
 							if (robInfo->contains_type == OBJ_POWERUP && robInfo->contains_id == POW_EXTRA_LIFE)
-								bossScore += robInfo->contains_count * 10000;
+								bossScore += robInfo->contains_count * EXTRA_LIFE_SCORE;
 						}
 						ParTime.combatTime += 6; // Each boss has its own deathroll that lasts six seconds one at a time.
 						if (bossScore > highestBossScore) {

@@ -99,6 +99,7 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #define TURBO_SCORE             0
 #define INVULNERABILITY_SCORE   0
 #define HEADLIGHT_SCORE         0
+#define EXTRA_LIFE_SCORE        3000 // 1-up powerups are worth 3k in dxx-redux-ranked. Refer to doScoreResult in ranks.c for why.
 
 struct stats_info;
 

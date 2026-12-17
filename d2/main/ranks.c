@@ -407,7 +407,9 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		}
 
 		// Level points are self explanatory. They work exactly like in vanilla, except bots spawned by matcens or bosses give nothing. Thieves are extra credit.
-		// Energy, shield and ship bonuses have been removed due to being unreliable indicators of player performance. To make up for missing ship bonus, extra life powerups now give 10000 level score.
+		// Energy, shield and ship bonuses have been removed due to being unreliable indicators of player performance. To make up for missing ship bonus, extra life powerups now give 3000 level score.
+		// Why 3000? The goal is making them add 10k to a level's TOTAL possible score like they do in ship bonus, which is either the S-rank or X-rank score, depending on whether you count no damage bonus.
+		// This means their level score value will be multiplied by 3 or 3.75. To make this 10k, we use either 3333 or 2667. Both of these values are valid but also ugly, so I picked the avg of 3k.
 		// Any points from randomly dropped bots that aren't killed go in a separate penalty to keep the score requirements for levels consistent no matter what bots drop.
 		// Time bonus starts at twice the max level + hostage scores, and has a half life of the par time.
 		// Hostage bonus is 5000 points per hostage exited. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, or difficulty multiplier, to keep mod scoring balanced.
