@@ -1435,7 +1435,7 @@ void DoPlayerDead()
 		}
 	}
 
-	if (!(Entered_from_level || Control_center_destroyed)) {
+	if ((!(Entered_from_level || Control_center_destroyed)) && Current_level_num < 0) {
 		// If we entered this secret level from the best ranks menu, boot player back to title.
 		window_close(Game_wind);
 		return;
