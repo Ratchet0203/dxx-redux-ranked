@@ -425,10 +425,11 @@ int do_game_pause()
 		int levelHostages = Current_level_num > 0 ? Ranking.num_hostages : Ranking.secret_num_hostages;
 		int deathCount = Current_level_num > 0 ? Ranking.deathCount : Ranking.secretDeathCount;
 		int loadCount = Current_level_num > 0 ? Ranking.loadCount : Ranking.secretLoadCount;
+		int missingRngPoints = Current_level_num > 0 ? -Ranking.missedRngPoints : -Ranking.secretMissedRngPoints;
 		int restartCount = Current_level_num > 0 ? RestartLevel.restarts : RestartLevel.secretRestarts;
-		sprintf(missed_rng_points_text, "Missing RNG points: %i", -Ranking.missedRngPoints);
-		snprintf(msg, 1024, "PAUSE\n\nHostages: %d/%d\nSkill: %s\nDeaths: %i, Loads: %i\nRestarts: %i\n%s\n\nTotal time in game: %s",
-		Players[Player_num].hostages_on_board, Ranking.num_hostages, MENU_DIFFICULTY_TEXT(Difficulty_level), deathCount, loadCount, restartCount, missed_rng_points_text, total_time);
+		sprintf(missed_rng_points_text, "Missing RNG points: %i", missingRngPoints);
+		snprintf(msg, 1024, "PAUSE\n\nHostages: %d/%d\nSkill: %s\nDeaths: %i, Loads: %i\n%s\n\nRestarts: %i\nTotal time in game: %s",
+		Players[Player_num].hostages_on_board, Ranking.num_hostages, MENU_DIFFICULTY_TEXT(Difficulty_level), deathCount, loadCount, missed_rng_points_text, restartCount, total_time);
 	}
 	else
 	  	snprintf(msg,1024,"PAUSE\n\nSkill level:  %s\nHostages on board:  %d\n",MENU_DIFFICULTY_TEXT(Difficulty_level),Players[Player_num].hostages_on_board);

@@ -309,8 +309,8 @@ int do_game_pause()
 	if (Newdemo_state != ND_STATE_PLAYBACK) {
 		char missed_rng_points_text[32];
 		sprintf(missed_rng_points_text, "Missing RNG points: %i", -Ranking.missedRngPoints);
-		snprintf(msg, 1024, "PAUSE\n\nHostages: %d/%d\nSkill: %s\nDeaths: %i, Loads: %i\nRestarts: %i\n%s\n\nTotal time in game: %s",
-		Players[Player_num].hostages_on_board, Ranking.num_hostages, MENU_DIFFICULTY_TEXT(Difficulty_level), Ranking.deathCount, Ranking.loadCount, RestartLevel.restarts, missed_rng_points_text, total_time);
+		snprintf(msg, 1024, "PAUSE\n\nHostages: %d/%d\nSkill: %s\nDeaths: %i, Loads: %i\n%s\n\nRestarts: %i\nTotal time in game: %s",
+		Players[Player_num].hostages_on_board, Ranking.num_hostages, MENU_DIFFICULTY_TEXT(Difficulty_level), Ranking.deathCount, Ranking.loadCount, missed_rng_points_text, RestartLevel.restarts, total_time);
 	}
 	else
 	  	snprintf(msg,1024,"PAUSE\n\nSkill level:  %s\nHostages on board:  %d\n",MENU_DIFFICULTY_TEXT(Difficulty_level),Players[Player_num].hostages_on_board);

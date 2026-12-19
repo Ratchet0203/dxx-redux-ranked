@@ -1007,7 +1007,7 @@ int drop_powerup(int type, int id, int num, vms_vector *init_vel, vms_vector *po
 
 				obj = &Objects[objnum];
 				if (object_dropped_randomly)
-					Objects[objnum].flags |= OF_OBJECT_DROPPED;
+					Objects[objnum].flags |= OF_ROBOT_DROPPED;
 
 				obj->mtype.phys_info.velocity = new_velocity;
 
@@ -1082,7 +1082,7 @@ int drop_powerup(int type, int id, int num, vms_vector *init_vel, vms_vector *po
 
 				obj = &Objects[objnum];
 				if (object_dropped_randomly || obj->id == Robot_info[obj->id].contains_id) // To prevent most infinite robot drop loops.
-					obj->flags |= OF_OBJECT_DROPPED;
+					obj->flags |= OF_ROBOT_DROPPED;
 
 				//@@Took out this ugly hack 1/12/96, because Mike has added code
 				//@@that should fix it in a better way.
@@ -1395,7 +1395,7 @@ void do_explosion_sequence(object *obj)
 					del_obj->contains_count = ((d_rand() * robptr->contains_count) >> 15) + 1;
 					del_obj->contains_type = robptr->contains_type;
 					del_obj->contains_id = robptr->contains_id;
-					if (!del_obj->matcen_creator && robptr->contains_type == OBJ_ROBOT) {
+					if (!del_obj->matcen_creator && (robptr->contains_type == OBJ_ROBOT && !Robot_info[robptr->contains_id].thief)) {
 						if (Current_level_num > 0)
 							Ranking.missedRngPoints -= Robot_info[del_obj->contains_id].score_value * del_obj->contains_count;
 						else

@@ -28,9 +28,9 @@ extern unsigned char decodebuf[1024*1024];
 
 void updateMissedRngPoints(object* obj)
 {
-	if (obj->matcen_creator || obj->flags & OF_OBJECT_DROPPED) {
+	if (obj->matcen_creator || obj->flags & OF_ROBOT_DROPPED) {
 		Ranking.excludePoints += Robot_info[obj->id].score_value;
-		if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
+		if (!obj->matcen_creator && (obj->flags & OF_ROBOT_DROPPED))
 			Ranking.missedRngPoints += Robot_info[obj->id].score_value;
 	}
 }

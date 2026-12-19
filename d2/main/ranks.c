@@ -32,18 +32,21 @@ extern int Entered_from_level;
 
 void updateMissedRngPoints(object* obj)
 {
-	if (obj->matcen_creator || obj->flags & OF_OBJECT_DROPPED) {
+	if (obj->matcen_creator || obj->flags & OF_ROBOT_DROPPED) {
 		if (Current_level_num > 0) {
 			Ranking.excludePoints += Robot_info[obj->id].score_value;
-			if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
+			if (!obj->matcen_creator && (obj->flags & OF_ROBOT_DROPPED))
 				Ranking.missedRngPoints += Robot_info[obj->id].score_value;
 		}
 		else {
 			Ranking.secretExcludePoints += Robot_info[obj->id].score_value;
-			if (!obj->matcen_creator && (obj->flags & OF_OBJECT_DROPPED))
+			if (!obj->matcen_creator && (obj->flags & OF_ROBOT_DROPPED))
 				Ranking.secretMissedRngPoints += Robot_info[obj->id].score_value;
 		}
 	}
+	// Do not give rank score for thieves on secret levels, as they infinitely respawn.
+	if (Current_level_num < 0 && Robot_info[obj->id].thief)
+		Ranking.secretExcludePoints += Robot_info[obj->id].score_value;
 }
 
 void getLevelNameFromRankFile(int level_num, char* buffer)

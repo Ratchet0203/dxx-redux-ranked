@@ -853,6 +853,7 @@ void StartNewGame(int start_level)
 	if (start_level < 0) {
 		Control_center_destroyed = 0; // To avoid breaking portal logic.
 		EnterSecretLevel(start_level);
+		init_thief_for_level(); // So starting a secret level directly after startup doesn't make the first thief drop tons of 1-ups.
 		game();
 	}
 	else

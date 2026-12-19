@@ -246,7 +246,7 @@ int do_powerup(object *obj)
 		case POW_EXTRA_LIFE:
 			Players[Player_num].lives++;
 			powerup_basic(15, 15, 15, 0, TXT_EXTRA_LIFE);
-			if (!(obj->flags & OF_OBJECT_DROPPED)) { // Random dropped 1ups won't give points.
+			if (!(obj->flags & OF_ROBOT_DROPPED)) { // Random dropped 1ups won't give points.
 				Ranking.excludePoints -= EXTRA_LIFE_SCORE;
 				add_points_to_score(0);
 			}

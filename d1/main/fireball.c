@@ -913,7 +913,7 @@ int drop_powerup(int type, int id, int num, vms_vector *init_vel, vms_vector *po
 
 				obj = &Objects[objnum];
 				if (object_dropped_randomly)
-					Objects[objnum].flags |= OF_OBJECT_DROPPED;
+					Objects[objnum].flags |= OF_ROBOT_DROPPED;
 
 				obj->mtype.phys_info.velocity = new_velocity;
 
@@ -988,7 +988,7 @@ int drop_powerup(int type, int id, int num, vms_vector *init_vel, vms_vector *po
 
 				obj = &Objects[objnum];
 				if (object_dropped_randomly || obj->id == Robot_info[obj->id].contains_id) // To prevent most infinite robot drop loops.
-					obj->flags |= OF_OBJECT_DROPPED;
+					obj->flags |= OF_ROBOT_DROPPED;
 
 				obj->matcen_creator = fireball_matcen_hack;
 

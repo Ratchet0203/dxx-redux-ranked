@@ -1631,15 +1631,20 @@ void add_points_to_score(int points)
 {
 	if ((Game_mode & GM_MULTI) && !((Game_mode & GM_MULTI_COOP) || (Game_mode & GM_MULTI_ROBOTS)))
 		return;
-	if (cheats.enabled && ((Ranking.modDisabled == 1 && Current_level_num > 0) || (Ranking.secretModDisabled == 1 && Current_level_num < 0))) {
-		score_time += f1_0 * 2;
-		if (score_time > f1_0 * 4)
-			score_time = f1_0 * 4;
-		return;
-	}
 	int prev_score = Players[Player_num].score;
 	Players[Player_num].score += points;
-	if (!(Game_mode & GM_MULTI || ((Ranking.modDisabled == 1 && Current_level_num > 0) || (Ranking.secretModDisabled == 1 && Current_level_num < 0)))) {
+	if ((Ranking.modDisabled && Current_level_num > 0) || (Ranking.secretModDisabled && Current_level_num < 0)) {
+		score_display += Players[Player_num].score - prev_score;
+		if (Players[Player_num].score - prev_score > 0 || cheats.enabled)
+			score_time += f1_0 * 2;
+	}
+	else {
+		if (cheats.enabled) {
+			score_time += f1_0 * 2;
+			if (score_time > f1_0 * 4)
+				score_time = f1_0 * 4;
+			return;
+		}
 		int prev_rankscore;
 		if (Current_level_num > 0) {
 			Ranking.secretExcludePoints += points;
@@ -1657,11 +1662,6 @@ void add_points_to_score(int points)
 			if (Ranking.secretRankScore - prev_rankscore > 0 || cheats.enabled)
 				score_time += f1_0 * 2;
 		}
-	}
-	else {
-		score_display += Players[Player_num].score - prev_score;
-		if (Players[Player_num].score - prev_score > 0 || cheats.enabled)
-			score_time += f1_0 * 2;
 	}
 	if (score_time > f1_0 * 4)
 		score_time = f1_0 * 4;
