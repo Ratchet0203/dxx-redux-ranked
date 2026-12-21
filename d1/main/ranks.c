@@ -22,6 +22,9 @@ extern int Missile_gun;
 extern fix StartingShields;
 extern unsigned char decodebuf[1024*1024];
 
+// These are needed for the result screen text.
+int timePoints, hostagePoints, skillPoints, noDamageBonus, deathLoadPoints;
+
 // The penalty for dying/loading should scale with the level's par time, so longer levels are more forgiving and vice versa.
 // This is the average of all official levels' par times across all difficulties, rounded up to the nearest five seconds.
 #define DEATH_PENALTY_LENGTH_FACTOR 360 // This value is out of date, and will be changed right before 1.1.2's release.
@@ -181,6 +184,65 @@ int endlevel_handler(newmenu* menu, d_event* event, void* userdata) {
 	return 0;
 }
 
+int calculateRankScore(int maxScore, double playerTime, int parTime, int playerHostages, int playerPoints, int difficulty, int levelPoints, int missedRngPoints, int deathCount, int loadCount)
+{
+	// Level points are self explanatory. Kill the things to get the points. They work like in vanilla, except bots spawned by matcens or bosses give nothing. Thieves are extra credit, except for secret levels since they respawn infinitely.
+	// Energy, shield and ship bonuses have been removed due to being unreliable indicators of player performance. Energy, fuelcens, vulcan ammo and shield powerups can be used strategically to get more bonus with worse accuracy/damage taken.
+	// Ship bonus is an end of mission bonus, which is irrelevant to a scoring system focused on single levels. To make up for missing ship bonus, extra life powerups now give 3000 level points.
+	// Why 3000? The goal is making them contribute 10k each to a level's TOTAL possible score, which is either the S-rank or X-rank score, depending on whether you want to count no damage bonus.
+	// This means their level score value will be multiplied by 3x or 3.75x. To make this 10k, we use either 3333 or 2667. Both of these values are valid but also ugly, so I went straight down the middle at 3k.
+	// Time bonus starts at twice the max level + hostage scores, and has a half life of the par time. Faster = better, pretty obvious what this rewards.
+	// Hostage bonus is 5000 points per hostage exited. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, and no difficulty multiplier to keep mod scoring balanced.
+	// Skill bonus is the same as vanilla, except both games have Descent 2's difficulty multiplier, and Rookie's is half of Hotshot's instead of 0, to incentivize playing all five difficulties.
+	// It's also based on time and hostage points as well, not just level points. The difficulty multiplier is 0/0.125/0.25/0.375/0.5.
+	// All above ensures that 100% level+hostage points at par with no deaths will always give you exactly enough for B+/A-/A/A+/S (unless no damage).
+	// In this case, level+hostage points and time points are always weighted 50-50, meaning what you do is just as important as how fast you do it.
+	// any% playstyle should be equally viable as 100% on average, however, as any missed level/hostage points will be made up by the time bonus gained from skipping them.
+	// Any points from randomly dropped bots that aren't killed go in a separate penalty to keep score requirements for levels regardless of bot drops. missedRngPoints is that penalty.
+	// Death/load penalty gets worse the more times you load or die, with its harshness scaling directly with the par time and ratio of level points achieved (completion).
+	// effectiveDeathLoadCount is the scaled value. Every two effectiveDeathLoadCount = half the score loss of the previous two, meaning a logarithmic curve with a max penalty of -2 letter ranks.
+	// Par time matters because with the same skill, more deaths/loads will happen the longer a level is. Completion matters because a certain death/load count is worse if it only happened after less content
+	// which is a perfect counter to cheesing countdown levels by blowing reactor and suiciding immediately for time bonus. Btw yes, deaths and loads have equal weight for the penalty.
+	// No damage = +1 letter rank, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met. Also scales with completion to ensure no damage is only awarded for actually fighting robots.
+	// NOTE: Vanilla score is still tracked in the background to increment lives and submit to the high scores board as normal. It's just hidden most of the time.
+	timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
+	hostagePoints = playerHostages * 5000;
+	skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0))); // Round up instead of down so score can't fall a point short and miss a rank.
+	missedRngPoints = floor(missedRngPoints * ((difficulty + 8) / 8.0)), 0; // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
+	deathLoadPoints = 0;
+	double effectiveDeathLoadCount = max(0, deathCount) + loadCount;
+	if (effectiveDeathLoadCount) {
+		effectiveDeathLoadCount /= ((double)parTime / DEATH_PENALTY_LENGTH_FACTOR);
+		if (levelPoints)
+			effectiveDeathLoadCount /= (double)playerPoints / levelPoints;
+		if (playerPoints)
+			deathLoadPoints = -(maxScore * 0.5 - maxScore * (0.5 / pow(2, effectiveDeathLoadCount / 2)));
+		else if (deathCount + loadCount)
+			deathLoadPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
+	}
+	noDamageBonus = 0;
+	if (deathCount == -1 && levelPoints)
+		noDamageBonus = ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down so score can't fall a point short and miss a rank.
+	return playerPoints + timePoints + hostagePoints + skillPoints + missedRngPoints + deathLoadPoints + noDamageBonus;
+}
+
+int calculateRank(int score, int maxScore)
+{
+	// Calculate rank based on how much of the max score the player achieved.
+	// X >= 125%, S = 100-124%, A = 75-99%, B = 50-74%, C = 25-49%, D = 0-24%, E < 0%
+	// For ranks A-D, if RankShowPlusMinus is enabled, the lower third of the range gets a - and the upper third gets a +.
+	// Higher ranks are designed to be hard, while lower ranks are still generous, to ensure players feel a sense of improvement no matter what skill level they are.
+	int rankPoints = floor(((double)score / maxScore) * 12);
+	int rank = 1;
+	if (rankPoints >= 0)
+		rank = rankPoints + 2;
+	if (rankPoints > 11 && rankPoints < 15)
+		rank = 14;
+	if (rankPoints > 14 || maxScore == 0)
+		rank = 15;
+	return rank;
+}
+
 // This function, previously called doEndLevelScoreGlitz, is in charge of calculating the score and rank of a run or record.
 // It was originally a vanilla function in gameseq.c, but it got changed and integrated with the ranked mod so heavily, I moved it here.
 // mode = 0: Shows the result screen at the end of levels, using Ranking struct data that was being tracked throughout the level.
@@ -202,6 +264,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 	level_points = Players[Player_num].score - Players[Player_num].last_score;
 	// First, do vanilla bonus calculations.
 	if (!mode) { // This condition is to prevent points adding on the main menu and making extra life noises lol.
+		Ranking.level_time = Players[Player_num].hours_level * 3600 + f2fl(Players[Player_num].time_level);
 		//	Compute level player is on, deal with secret levels (negative numbers)
 		int mine_level = Players[Player_num].level;
 		if (mine_level < 0)
@@ -253,15 +316,13 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		sprintf(m_str[c++], "%s%i", TXT_TOTAL_SCORE, Players[Player_num].score);
 	}
 	else {
-		if (Ranking.level_time == 0)
-			Ranking.level_time = Players[Player_num].hours_level * 3600 + f2fl(Players[Player_num].time_level); // Failsafe for if this isn't updated.
 		RestartLevel.restartsCache = RestartLevel.restarts;
 		RestartLevel.restarts = 0;
 		// Now, do the mod scoring.
 		int levelHostages = Ranking.num_hostages;
 		int levelPoints = (Ranking.maxScore / 3) - Ranking.num_hostages * 5000;
 		int parTime = Ranking.parTime;
-		int playerPoints = level_points - Ranking.excludePoints;;
+		int playerPoints = Ranking.levelScore;
 		double playerTime = Ranking.level_time;
 		int playerHostages = Players[Player_num].hostages_on_board;
 		int deathCount = Ranking.noDamage ? -1 : Ranking.deathCount;
@@ -322,51 +383,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			PHYSFS_close(fp);
 		}
 
-		// Level points are self explanatory. They work exactly like in vanilla, except bots spawned by matcens or bosses give nothing. Thieves are extra credit.
-		// Energy, shield and ship bonuses have been removed due to being unreliable indicators of player performance. To make up for missing ship bonus, extra life powerups now give 3000 level score.
-		// Why 3000? The goal is making them contribute 10k each to a level's TOTAL possible score, which is either the S-rank or X-rank score, depending on whether you want to count no damage bonus.
-		// This means their level score value will be multiplied by 3x or 3.75x. To make this 10k, we use either 3333 or 2667. Both of these values are valid but also ugly, so I went straight down the middle at 3k.
-		// Any points from randomly dropped bots that aren't killed go in a separate penalty to keep the score requirements for levels consistent no matter what bots drop.
-		// Time bonus starts at twice the max level + hostage scores, and has a half life of the par time.
-		// Hostage bonus is 5000 points per hostage exited. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, or difficulty multiplier, to keep mod scoring balanced.
-		// Skill bonus is the same as vanilla, except both games have Descent 2's difficulty multiplier, but Rookie's has half of Hotshot's instead of 0, to incentivize playing all five difficulties.
-		// It's also based on time and hostage points as well, not just level points. The difficulty multiplier is 0/0.125/0.25/0.375/0.5.
-		// All above ensures that 100% level+hostage points at par with no deaths will always give you exactly enough for B+/A-/A/A+/S (unless no damage).
-		// In this case, level+hostage points and time points are always weighted 50-50, meaning what you do is just as important as how fast you do it.
-		// any% playstyle should be equally viable as 100% on average, however, as any missed level/hostage points will be made up by the time bonus gained from skipping them.
-		// NOTE: Vanilla score is still tracked in the background to increment lives and submit to the high scores board as normal. It's just hidden most of the time.
-		int timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
-		int hostagePoints = playerHostages * 5000;
-		int skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0)));
-		missedRngPoints = min(floor(missedRngPoints * ((difficulty + 8) / 8.0)), 0); // Add skill bonus multiplier here instead of in the record file at results, in case we wanna change the multiplier.
-		int deathLoadPoints = 0;
-		double effectiveDeathLoadCount = max(0, deathCount) + loadCount; // A load, in terms of score, is equivalent to a death.
-		if (effectiveDeathLoadCount) {
-			effectiveDeathLoadCount /= ((double)parTime / DEATH_PENALTY_LENGTH_FACTOR); // Longer level = more forgiving penalty.
-			if (levelPoints)
-				effectiveDeathLoadCount /= (double)playerPoints / levelPoints; // Less completion = harsher penalty to avoid rewarding early suicides on countdown levels.
-			if (playerPoints)
-				deathLoadPoints = -(maxScore * 0.5 - maxScore * (0.5 / pow(2, effectiveDeathLoadCount / 2))); // Every two effectiveDeathLoadCount = half the score loss of the previous two, meaning a max penalty of -2 letter ranks.
-			else if (deathCount + loadCount)
-				deathLoadPoints = -maxScore * 0.5; // Player got no level points, max out penalty to avoid div 0 error.
-		}
-		int noDamageBonus = 0;
-		if (deathCount == -1 && levelPoints) // No damage = +1 rank letter, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met.
-			noDamageBonus = ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down for no damage bonus so score can't fall a point short and miss a rank.
-		int score = playerPoints + skillPoints + timePoints + missedRngPoints + hostagePoints + deathLoadPoints + noDamageBonus;
-
-		// Calculate rank based on how much of the max score the player achieved.
-		// X >= 125%, S = 100-124%, A = 75-99%, B = 50-74%, C = 25-49%, D = 0-24%, E < 0%
-		// For ranks A-D, if RankShowPlusMinus is enabled, the lower third of the range gets a - and the upper third gets a +.
-		// Higher ranks are designed to be hard, while lower ranks are still generous, to ensure players feel a sense of improvement no matter what skill level they are.
-		int rankPoints = floor(((double)score / maxScore) * 12);
-		int rank = 1;
-		if (rankPoints >= 0)
-			rank = rankPoints + 2;
-		if (rankPoints > 11 && rankPoints < 15)
-			rank = 14;
-		if (rankPoints > 14 || maxScore == 0)
-			rank = 15;
+		int score = calculateRankScore(maxScore, playerTime, parTime, playerHostages, playerPoints, difficulty, levelPoints, missedRngPoints, deathCount, loadCount);
+		int rank = calculateRank(score, maxScore);
 
 		if (mode == 1) {
 			Ranking.calculatedScore = score;
@@ -707,16 +725,51 @@ void drawSolarmapRankImage(int rank)
 {
 	grs_bitmap* bm = RankBitmaps[rank + 14];
 	int x, y, w, h = LINE_SPACING * 0.93;
-	y = grd_curcanv->cv_bitmap.bm_h - grd_curcanv->cv_bitmap.bm_h * 0.845;
+	y = grd_curcanv->cv_bitmap.bm_h * 0.155;
 	if (GameArg.GfxHiresFNTAvailable) {
-		x = grd_curcanv->cv_bitmap.bm_w - grd_curcanv->cv_bitmap.bm_w * 0.265;
+		x = grd_curcanv->cv_bitmap.bm_w * 0.735;
 		w = h * 1.25;
 	}
 	else {
-		x = grd_curcanv->cv_bitmap.bm_w - grd_curcanv->cv_bitmap.bm_w * 0.225;
+		x = grd_curcanv->cv_bitmap.bm_w * 0.775;
 		w = h * 1.6;
 	}
 	ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
+}
+
+int drawHudRankInfo()
+{
+	// Get a score from the mod info, get a rank from the score, get an image from the rank to display, then return the score for the HUD string to read.
+	double playerTime = f2fl(Players[Player_num].time_level);
+	int score = calculateRankScore(Ranking.maxScore, playerTime, Ranking.parTime, Players[Player_num].hostages_on_board, Ranking.levelScore, Difficulty_level, (Ranking.maxScore / 3) - Ranking.num_hostages * 5000, Ranking.missedRngPoints, Ranking.noDamage ? -1 : Ranking.deathCount, Ranking.loadCount);
+	int rank = adjustRanks(calculateRank(score, Ranking.maxScore), 1);
+	grs_bitmap* bm = RankBitmaps[rank + 29];
+	grs_bitmap* screen;
+	int x, y, w, h;
+	if (PlayerCfg.CurrentCockpitMode == CM_STATUS_BAR) {
+		screen = &grd_curcanv->cv_bitmap;
+		if (GameArg.GfxHiresFNTAvailable)
+			h = screen->bm_h * 0.019;
+		else
+			h = screen->bm_h * 0.024;
+		x = screen->bm_w * 0.94;
+		y = screen->bm_h * 0.79;
+	}
+	else {
+		screen = grd_curcanv->cv_bitmap.bm_parent;
+		if (GameArg.GfxHiresFNTAvailable) {
+			h = screen->bm_h * 0.019;
+			x = screen->bm_w * 0.975;
+		}
+		else {
+			h = screen->bm_h * 0.024;
+			x = screen->bm_w * 0.97;
+		}
+		y = screen->bm_h * 0.0036;
+	}
+	w = h * 1.6;
+	ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
+	return score;
 }
 
 int drawSmallRankImages(int* ranksList, listbox* lb)
@@ -1014,8 +1067,12 @@ void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int rank) // An alternate 
 		const char* res = GameArg.GfxHiresFNTAvailable ? "high" : "low";
 		if (rank < 15)
 			sprintf(filename, "rankicons/%s/large/%s.png", res, bitmapname);
-		else
-			sprintf(filename, "rankicons/%s/small/%s.png", res, bitmapname);
+		else {
+			if (rank < 30)
+				sprintf(filename, "rankicons/%s/small/%s.png", res, bitmapname);
+			else
+				sprintf(filename, "rankicons/%s/hud/%s.png", res, bitmapname);
+		}
 		con_printf(CON_NORMAL, "Loading %s\n", filename);
 		if (read_png(filename, &pdata))
 		{
@@ -1051,23 +1108,31 @@ void ogl_loadranktexture(grs_bitmap* bm, int texfilt, int rank) // An alternate 
 
 void loadRankImages()
 {
-	// Load two sets of icons depending on font res.
-	// Load large icons (w1/h1), then small (w2/h2).
+	// Load three sets of icons depending on font res.
+	// Load large icons (w1/h1), small (w2/h2), then hud (w3/h3).
 	int w1 = 54;
 	int h1 = 36;
 	int w2 = 16;
 	int h2 = 10;
+	int w3 = 8;
+	int h3 = 5;
 	if (GameArg.GfxHiresFNTAvailable) {
 		w1 = 135;
 		h1 = 90;
 		w2 = 30;
 		h2 = 24;
+		w3 = 16;
+		h3 = 10;
 	}
-	for (int i = 0; i < 30; i++) {
+	for (int i = 0; i < 45; i++) {
 		if (i < 15)
 			RankBitmaps[i] = gr_create_bitmap(w1, h1);
-		else
-			RankBitmaps[i] = gr_create_bitmap(w2, h2);
+		else {
+			if (i < 30)
+				RankBitmaps[i] = gr_create_bitmap(w2, h2);
+			else
+				RankBitmaps[i] = gr_create_bitmap(w3, h3);
+		}
 		ogl_loadranktexture(RankBitmaps[i], GameCfg.TexFilt, i);
 	}
 }

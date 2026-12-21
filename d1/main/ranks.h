@@ -12,6 +12,8 @@ void updateMissedRngPoints(object* obj);
 extern int doScoreResult(int mode, int update_warm_start_status, int level_num, char* mission_filename);
 extern int adjustRanks(int value, int mode);
 void calculateAggregateRank(mle mission, int missionIndex);
+extern int calculateRankScore(int maxScore, double playerTime, int parTime, int playerHostages, int playerPoints, int difficulty, int levelPoints, int missedRngPoints, int deathCount, int loadCount);
+extern int calculateRank(int score, int maxScore);
 
 // Do stuff with ranked records.
 extern void getLevelNameFromRankFile(int level_num, char* buffer);
@@ -29,14 +31,15 @@ extern int do_best_ranks_menu();
 
 // Load rank images.
 extern void drawSolarmapRankImage(int rank);
+extern int drawHudRankInfo();
 extern int drawSmallRankImages(int* rankList, listbox* lb);
 extern void loadRankImages();
-grs_bitmap* RankBitmaps[30]; // Where the mod's rank image data is stored.
+grs_bitmap* RankBitmaps[45]; // Where the mod's rank image data is stored.
 
 typedef struct ranking { // This struct contains variables for the ranking system mod. Most of them don't have to be doubles. It's either for math compatibility or consistency.
 	int        deathCount;				   // Number of times the player died during the level.
 	int		   loadCount;                  // Number of times a supported save has been loaded during the level.
-	int        rankScore;                  // The version of score used for this mod, as to not disturb the vanilla score system.
+	int        levelScore;                 // The version of score used for this mod, which keeps track of points earned from kills/rescues/1-ups in the current level.
 	int        excludePoints;              // Number of points gotten from sources we still want to contribute to vanilla score, but not count toward rank calculation.
 	int        maxScore;                   // The current level's S-rank score. Won't include hostage points until the result screen, to make calculation of other bonuses easier.
 	double     level_time;                 // Time variable used in rank calculation. Updates to match Players[Player_num].time_level at specific points to protect players from being penalized for not skipping the exit cutscene.
@@ -44,7 +47,7 @@ typedef struct ranking { // This struct contains variables for the ranking syste
 	int        parTime;                    // The algorithmically-generated required time for the current level.
 	int        calculatedScore;            // Stores the score determined in doScoreResult.
 	int        rank;                       // Stores the rank determined in doScoreResult.
-	int        missedRngPoints;             // Tracks the points from randomly-dropped robots that were ignored by the player, so they're subtracted at the end.
+	int        missedRngPoints;            // Tracks the points from randomly-dropped robots that were ignored by the player, so they're subtracted at the end.
 	int        alreadyBeaten;              // Tracks whether the current level has been beaten before, so points remaining and par time HUD elements are not shown on a new level.
 	int		   fromBestRanksButton;        // Tracks whether the mission list was accessed from the best ranks button for not, to know whether to show aggregate ranks and allow record deleting. 0 means no, 1 means yes.
 	int        startingLevel;              // I hate making a ranking variable for this, but endlevel_handler doesn't support a level_num parameter due to the way it's called, so I have to use this for when levels are started from the record details screen.

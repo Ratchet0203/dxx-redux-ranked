@@ -483,7 +483,8 @@ void DoGameOver()
 //update various information about the player
 void update_player_stats()
 {
-	Players[Player_num].time_level += FrameTime;	//the never-ending march of time...
+	if (!Ranking.freezeTimer)
+		Players[Player_num].time_level += FrameTime;	//the never-ending march of time...
 	if ( Players[Player_num].time_level > i2f(3600) )	{
 		Players[Player_num].time_level -= i2f(3600);
 		Players[Player_num].hours_level++;
@@ -867,7 +868,6 @@ void PlayerFinishedLevel(int secret_flag)
 int AdvanceLevel(int secret_flag)
 {
 	Control_center_destroyed = 0;
-	Ranking.freezeTimer = 0;
 
 	#ifdef EDITOR
 	if (Current_level_num == 0)
@@ -1233,10 +1233,9 @@ void StartNewLevel(int level_num)
 	Ranking.loadCount = 0;
 	Ranking.runSaves = 0;
 	Ranking.excludePoints = 0;
-	Ranking.rankScore = 0;
+	Ranking.levelScore = 0;
 	Ranking.missedRngPoints = 0;
 	Ranking.modDisabled = 0;
-	Ranking.level_time = 0; // Set this to 0 despite it going unused until set to time_level, so we can save a variable when telling the in-game timer which time variable to display.
 	Ranking.fromBestRanksButton = 2; // So the result screen knows it's not just viewing record details.
 	Ranking.noDamage = 1;
 	if (PlayerCfg.ColdStart) { // Force player to have default loadout if the option to always cold start is on.
@@ -1266,10 +1265,8 @@ void StartNewLevel(int level_num)
 	else {
 		calculateParTime();
 		Ranking.alreadyBeaten = 0;
-		if (level_num > 0) {
-			if (doScoreResult(1, 0, level_num, Current_mission->filename) > 0)
-				Ranking.alreadyBeaten = 1;
-		}
+		if (doScoreResult(1, 0, level_num, Current_mission->filename) > 0)
+			Ranking.alreadyBeaten = 1;
 	}
 }
 

@@ -237,7 +237,6 @@ void do_countdown_frame()
 					Ranking.secretNoDamage = 0;
 				}
 			}
-			Ranking.level_time = Players[Player_num].hours_level * 3600 + f2fl(Players[Player_num].time_level);
 			DoPlayerDead();		//kill_player();
 		}																				
 	}

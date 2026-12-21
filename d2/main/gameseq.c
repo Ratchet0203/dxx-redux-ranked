@@ -546,9 +546,12 @@ void DoGameOver()
 //update various information about the player
 void update_player_stats()
 {
-	Players[Player_num].time_level += FrameTime;	//the never-ending march of time...
-	if (Current_level_num < 0 && !Ranking.freezeTimer)
-		Ranking.secretlevel_time += FrameTime;
+	if (!Ranking.freezeTimer) {
+		if (Current_level_num > 0)
+			Players[Player_num].time_level += FrameTime;
+		else
+			Ranking.secretlevel_time += FrameTime;
+	}
 	if ( Players[Player_num].time_level > i2f(3600) )	{
 		Players[Player_num].time_level -= i2f(3600);
 		Players[Player_num].hours_level++;
@@ -1109,7 +1112,7 @@ void ExitSecretLevel(void)
 		}
 
 		reset_time();
-		Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
+		Ranking.levelScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
 	}
 
 	if (Game_wind)
@@ -1156,10 +1159,8 @@ void EnterSecretLevel(int level_override)
 	else
 		Entered_from_level = Current_level_num;
 
-	if (Control_center_destroyed) {
-		Ranking.level_time = Players[Player_num].hours_level * 3600 + f2fl(Players[Player_num].time_level);
+	if (Control_center_destroyed)
 		doScoreResult(0, 0, Current_level_num, Current_mission->filename);
-	}
 
 	if ((Newdemo_state != ND_STATE_PLAYBACK) && !level_override)
 		state_save_all(1, NULL, 0);	//	Not between levels (ie, save all), IS a secret level, NO filename override
@@ -1336,7 +1337,6 @@ void AdvanceLevel(int secret_flag)
 		doScoreResult(0, 0, Current_level_num, Current_mission->filename);		//give bonuses
 
 	Control_center_destroyed = 0;
-	Ranking.freezeTimer = 0;
 
 	#ifdef EDITOR
 	if (Current_level_num == 0)
@@ -1465,7 +1465,7 @@ void DoPlayerDead()
 			{
 				do_screen_message(TXT_SECRET_RETURN);
 				state_restore_all(1, 2, SECRETB_FILENAME);			//	2 means you died
-				Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
+				Ranking.levelScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
 				set_pos_from_return_segment();
 				Players[Player_num].lives--;						//	re-lose the life, Players[Player_num].lives got written over in restore.
 			} else {
@@ -1498,7 +1498,7 @@ void DoPlayerDead()
 			if (!Control_center_destroyed)
 				state_save_all(2, SECRETC_FILENAME, 0);
 			state_restore_all(1, 2, SECRETB_FILENAME);
-			Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
+			Ranking.levelScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
 			set_pos_from_return_segment();
 			Players[Player_num].lives--;						//	re-lose the life, Players[Player_num].lives got written over in restore.
 		} else {
@@ -1832,10 +1832,9 @@ void StartNewLevel(int level_num)
 	Ranking.loadCount = 0;
 	Ranking.runSaves = 0;
 	Ranking.excludePoints = 0;
-	Ranking.rankScore = 0;
+	Ranking.levelScore = 0;
 	Ranking.missedRngPoints = 0;
 	Ranking.modDisabled = 0;
-	Ranking.level_time = 0; // Set this to 0 despite it going unused until set to time_level, so we can save a variable when telling the in-game timer which time variable to display.
 	Ranking.fromBestRanksButton = 2; // So the result screen knows it's not just viewing record details.
 	Ranking.noDamage = 1;
 	if (PlayerCfg.ColdStart) { // Force player to have default loadout if the option to always cold start is on.

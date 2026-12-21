@@ -97,6 +97,11 @@ void get_char_width(ubyte c,ubyte c2,int *width,int *spacing)
 		*width = grd_curcanv->cv_font->ft_w;
 
 	*spacing = *width;
+	
+	// Makes numbers fixed width so result screens are more legible and score display has no jitter.
+	// Credit to Jourdan Laik (blackf0rk on Discord) for figuring this out.
+	if (c >= '0' && c <= '9' && grd_curcanv->cv_font->ft_widths)
+		*spacing = FONTSCALE_X(grd_curcanv->cv_font->ft_widths['0' - grd_curcanv->cv_font->ft_minchar]);
 
 	if (grd_curcanv->cv_font->ft_flags & FT_KERNED)  {
 		ubyte *p;
@@ -137,6 +142,11 @@ void get_char_width_f(ubyte c,ubyte c2,float *width,float *spacing)
 		*width = grd_curcanv->cv_font->ft_w;
 
 	*spacing = *width;
+	
+	// Makes numbers fixed width so result screens are more legible and score display has no jitter.
+	// Credit to Jourdan Laik (blackf0rk on Discord) for figuring this out.
+	if (c >= '0' && c <= '9' && grd_curcanv->cv_font->ft_widths)
+		*spacing = FONTSCALE_X(grd_curcanv->cv_font->ft_widths['0' - grd_curcanv->cv_font->ft_minchar]);
 
 	if (grd_curcanv->cv_font->ft_flags & FT_KERNED)  {
 		ubyte *p;
@@ -752,6 +762,15 @@ int ogl_internal_string(int x, int y, const char *s )
 				ft_w = grd_curcanv->cv_font->ft_widths[letter];
 			else
 				ft_w = grd_curcanv->cv_font->ft_w;
+
+			// Makes numbers fixed width so result screens are more legible and score display has no jitter.
+			// Credit to Jourdan Laik (blackf0rk on Discord) for figuring this out.
+			if (*text_ptr >= '0' && *text_ptr <= '9')
+			{
+				int pad = (spacing - width) / 2;
+				xx += pad;
+				spacing -= pad;
+			}
 
 			if (grd_curcanv->cv_font->ft_flags&FT_COLOR)
 				ogl_ubitmapm_cs(xx,yy,FONTSCALE_X(ft_w),FONTSCALE_Y(grd_curcanv->cv_font->ft_h),&grd_curcanv->cv_font->ft_bitmaps[letter],-1,F1_0);

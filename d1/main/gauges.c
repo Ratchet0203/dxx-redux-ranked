@@ -722,6 +722,7 @@ void hud_show_score()
 {
 	char	score_str[20];
 	int	w, h, aw;
+	int score;
 
 	int pnum = get_pnum_for_hud();
 
@@ -733,38 +734,25 @@ void hud_show_score()
 	if ( (Game_mode & GM_MULTI) && !((Game_mode & GM_MULTI_COOP) || (Game_mode & GM_MULTI_ROBOTS)) ) {
 		sprintf(score_str, "%s: %5d", TXT_KILLS, Players[pnum].net_kills_total);
 	} else {
-		if (!(Newdemo_state == ND_STATE_NORMAL || Newdemo_state == ND_STATE_RECORDING) || (Game_mode & GM_MULTI) || Ranking.modDisabled == 1) {
-			sprintf(score_str, "%s: %5d", TXT_SCORE, Players[Player_num].score);
-		}
+		if (!(Newdemo_state == ND_STATE_NORMAL || Newdemo_state == ND_STATE_RECORDING) || Ranking.modDisabled == 1)
+			sprintf(score_str, "%5d", Players[Player_num].score);
 		else {
-			sprintf(score_str, "%s: %5d", TXT_SCORE, Ranking.rankScore);
+			score = drawHudRankInfo();
+			sprintf(score_str, "%5d", drawHudRankInfo());
 		}
 	}
 
 	gr_get_string_size(score_str, &w, &h, &aw );
 
-	if (Color_0_31_0 == -1)
-		Color_0_31_0 = BM_XRGB(0,31,0);
-	gr_set_fontcolor(Color_0_31_0, -1);
+	if (score < 0)
+			gr_set_fontcolor(BM_XRGB(31, 0, 0), -1);
+	else {
+		if (Color_0_31_0 == -1)
+			Color_0_31_0 = BM_XRGB(0, 31, 0);
+		gr_set_fontcolor(Color_0_31_0, -1);
+	}
 
-	gr_string(grd_curcanv->cv_bitmap.bm_w-w-FSPACX(1), FSPACY(1), score_str);
-}
-
-void hud_show_pointstonextlife()
-{
-	int pointstonextlife = 50000 - Players[Player_num].score % 50000;
-
-	int x = FSPACX(2);
-
-	if (HUD_toolong)
-		return;
-
-	grs_bitmap* bm;
-	PIGGY_PAGE_IN(Gauges[GAUGE_LIVES]);
-	bm = &GameBitmaps[Gauges[GAUGE_LIVES].index];
-	gr_set_curfont(GAME_FONT);
-	gr_set_fontcolor(BM_XRGB(0, 20, 0), -1);
-	gr_printf(HUD_SCALE_X_AR(bm->bm_w) + x, FSPACY(20), "1-up in %5d", pointstonextlife);
+	gr_string(grd_curcanv->cv_bitmap.bm_w-w-FSPACX(15), FSPACY(1), score_str);
 }
 
 void hud_show_speedometer()
@@ -839,7 +827,7 @@ void hud_show_score_added()
 
 		gr_get_string_size(score_str, &w, &h, &aw );
 		gr_set_fontcolor(BM_XRGB(0, color, 0),-1 );
-		gr_string(grd_curcanv->cv_bitmap.bm_w-w-FSPACX(1), LINE_SPACING+FSPACY(1), score_str);
+		gr_string(grd_curcanv->cv_bitmap.bm_w-w-FSPACX(15), LINE_SPACING+FSPACY(1), score_str);
 	} else {
 		score_time = 0;
 		score_display = 0;
@@ -851,6 +839,7 @@ void sb_show_score()
 	char	score_str[20];
 	int x,y;
 	int	w, h, aw;
+	int score;
 
 	int pnum = get_pnum_for_hud();
 
@@ -868,20 +857,18 @@ void sb_show_score()
 	else {
 		if (Ranking.modDisabled)
 			sprintf(score_str, "%5d", Players[pnum].score);
-		else
-			sprintf(score_str, "%5d", Ranking.rankScore);
+		else {
+			score = drawHudRankInfo();
+			sprintf(score_str, "%5d", score);
+		}
 	}
 	gr_get_string_size(score_str, &w, &h, &aw );
 
 	x = HUD_SCALE_X(SB_SCORE_RIGHT)-w-FSPACX(1);
 	y = HUD_SCALE_Y(SB_SCORE_Y);
-
-	//erase old score
-	gr_setcolor(BM_XRGB(0,0,0));
-	gr_rect(x,y,HUD_SCALE_X(SB_SCORE_RIGHT),y+LINE_SPACING);
-
-	if ( (Game_mode & GM_MULTI) && !((Game_mode & GM_MULTI_COOP) || (Game_mode & GM_MULTI_ROBOTS)) )
-		gr_set_fontcolor(BM_XRGB(0,20,0),-1 );
+	
+	if (score < 0)
+		gr_set_fontcolor(BM_XRGB(31,0,0),-1 );
 	else
 		gr_set_fontcolor(BM_XRGB(0,31,0),-1 );
 
@@ -920,7 +907,7 @@ void sb_show_score_added()
 			sprintf(score_str, "%5d", score_display);
 
 		gr_get_string_size(score_str, &w, &h, &aw );
-		x = HUD_SCALE_X(SB_SCORE_ADDED_RIGHT)-w-FSPACX(1);
+		x = HUD_SCALE_X(SB_SCORE_ADDED_RIGHT)-w-FSPACX(10);
 		gr_set_fontcolor(BM_XRGB(0, color, 0),-1 );
 		gr_string(x, HUD_SCALE_Y(SB_SCORE_ADDED_Y), score_str);
 	} else {
@@ -1396,10 +1383,6 @@ void show_time()
 {
 	int mins = f2fl(Players[Player_num].time_level + Players[Player_num].hours_level * 3600 * F1_0) / 60;
 	double secs = f2fl(Players[Player_num].time_level + Players[Player_num].hours_level * 3600 * F1_0) - mins * 60;
-	if (Ranking.level_time > 0) {
-		mins = (Ranking.level_time + Players[Player_num].hours_level * 3600) / 60;
-		secs = (Ranking.level_time + Players[Player_num].hours_level * 3600) - mins * 60;
-	}
 
 	gr_set_curfont( GAME_FONT );
 
@@ -1412,7 +1395,7 @@ void show_time()
 	else
 		gr_printf(SWIDTH - FSPACX(65), GHEIGHT - (LINE_SPACING * 11), "Time: %d:%.03f", mins, secs);
 	if (Ranking.alreadyBeaten) { // Only show par time if the level's been beaten before, so we don't spoil a new level's length or produce unwanted pressure.
-		if ((!Ranking.freezeTimer && mins * 60 + secs > Ranking.parTime) || (Ranking.freezeTimer && Ranking.level_time > Ranking.parTime))
+		if (mins * 60 + secs > Ranking.parTime)
 			gr_set_fontcolor(BM_XRGB(255, 0, 0), -1);
 		mins = Ranking.parTime / 60;
 		secs = Ranking.parTime - mins * 60;
@@ -1437,17 +1420,17 @@ void add_points_to_score(int points)
 			score_time += f1_0 * 2;
 	}
 	else {
+		int prev_rankscore = Ranking.levelScore;
+		Ranking.levelScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
+		score_display += Ranking.levelScore - prev_rankscore;
+		if (Ranking.levelScore - prev_rankscore > 0 || cheats.enabled)
+			score_time += f1_0 * 2;
 		if (cheats.enabled) {
 			score_time += f1_0 * 2;
 			if (score_time > f1_0 * 4)
 				score_time = f1_0 * 4;
 			return;
 		}
-		int prev_rankscore = Ranking.rankScore;
-		Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
-		score_display += Ranking.rankScore - prev_rankscore;
-		if (Ranking.rankScore - prev_rankscore > 0 || cheats.enabled)
-			score_time += f1_0 * 2;
 	}
 	if (score_time > f1_0 * 4)
 	score_time = f1_0 * 4;
@@ -4330,15 +4313,13 @@ void draw_hud()
 
 	//	Show score so long as not in rearview
 	if (!Rear_view && PlayerCfg.CurrentCockpitMode != CM_REAR_VIEW && PlayerCfg.CurrentCockpitMode != CM_STATUS_BAR) {
-		hud_show_score();
+			hud_show_score();
 		if (score_time)
 			hud_show_score_added();
 	}
 
-	if (!((Game_mode & GM_MULTI) || !(Newdemo_state == ND_STATE_NORMAL || Newdemo_state == ND_STATE_RECORDING) || Ranking.modDisabled == 1)) {
-		hud_show_pointstonextlife();
+	if ((Newdemo_state == ND_STATE_NORMAL || Newdemo_state == ND_STATE_RECORDING) && !Ranking.modDisabled)
 		show_time();
-	}
 
 	if ( !Rear_view && PlayerCfg.CurrentCockpitMode!=CM_REAR_VIEW)
 		hud_show_timer_count();

@@ -1583,8 +1583,8 @@ RetryObjectLoading:
 		PHYSFS_read(fp, &RestartLevel.restarts, sizeof(int), 1);
 
 		// So the score starts synced with the save, instead of waiting until it changes again.
-		Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
-		Ranking.level_time = 0; // So the timer doesn't freeze when loading a save.
+		Ranking.levelScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
+		Ranking.freezeTimer = 0;
 		
 		updateSgrFile(1, filename[strlen(filename) - 1] - '0');
 		

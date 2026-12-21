@@ -1864,9 +1864,9 @@ int state_restore_all_sub(char* filename, int secret_restore)
 		PHYSFS_read(fp, &RestartLevel.secretLevelExitedYet, sizeof(int), 1);
 
 		// So the score starts synced with the save, instead of waiting until it changes again.
-		Ranking.rankScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
-		Ranking.secretRankScore = Players[Player_num].score - Ranking.secretlast_score - Ranking.secretExcludePoints;
-		Ranking.level_time = 0; // So the timer doesn't freeze when loading a save.
+		Ranking.levelScore = Players[Player_num].score - Players[Player_num].last_score - Ranking.excludePoints;
+		Ranking.secretLevelScore = Players[Player_num].score - Ranking.secretlast_score - Ranking.secretExcludePoints;
+		Ranking.freezeTimer = 0;
 
 		updateSgrFile(1, filename[strlen(filename) - 1] - '0');
 

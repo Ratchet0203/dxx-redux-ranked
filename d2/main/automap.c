@@ -413,7 +413,7 @@ static const char *const system_name[] = {
 
 void name_frame(automap *am)
 {
-	char	name_level_left[128],name_level_right[128], xoutofy[128], complete[128];
+	char	name_level_left[128],name_level_right[128], xoutofy[128], complete[128], toNext[16];
 	int wr,h,aw;
 
 	if (Current_level_num > 0)
@@ -434,21 +434,34 @@ void name_frame(automap *am)
 	gr_get_string_size(name_level_right,&wr,&h,&aw);
 	gr_printf(grd_curcanv->cv_bitmap.bm_w-wr-(SWIDTH/64),(SHEIGHT*0.03),"%s", name_level_right);
 	
-	// Show how much of the level the player has done, if they've beaten it before.
-	if (Current_level_num > 0 ? Ranking.alreadyBeaten && !Ranking.modDisabled : Ranking.secretAlreadyBeaten && !Ranking.secretModDisabled) {
-		int playerPoints = Current_level_num > 0 ? Ranking.rankScore + Ranking.missedRngPoints : Ranking.secretRankScore;
-		int levelPoints = Current_level_num > 0 ? ((Ranking.maxScore / 3) - Ranking.num_hostages * 5000) - Ranking.missedRngPoints : ((Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000) - Ranking.secretMissedRngPoints;
+	// Show how much of the level the player has done, out of the total if they've beaten it before.
+	if (!(Current_level_num > 0 ? Ranking.modDisabled : Ranking.secretModDisabled)) {
+		int playerPoints = Current_level_num > 0 ? Ranking.levelScore + Ranking.missedRngPoints : Ranking.secretLevelScore;
+		if (Current_level_num > 0 ? Ranking.alreadyBeaten: Ranking.secretAlreadyBeaten) {
+			int levelPoints = Current_level_num > 0 ? ((Ranking.maxScore / 3) - Ranking.num_hostages * 5000) - Ranking.missedRngPoints : ((Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000) - Ranking.secretMissedRngPoints;
+			sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
+			gr_get_string_size(xoutofy, &wr, &h, &aw);
+			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
 
-		sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
-		gr_get_string_size(xoutofy, &wr, &h, &aw);
-		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
-
-		if (levelPoints)
-			sprintf(complete, "%.2f%% complete", ((double)playerPoints / levelPoints) * 100);
-		else
-			sprintf(complete, "100.00%% complete");
-		gr_get_string_size(complete, &wr, &h, &aw);
-		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
+			if (levelPoints)
+				sprintf(complete, "%.2f%% complete", ((double)playerPoints / levelPoints) * 100);
+			else
+				sprintf(complete, "100.00%% complete");
+			gr_get_string_size(complete, &wr, &h, &aw);
+			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
+		}
+		else {
+			sprintf(xoutofy, "%i/??? points", playerPoints);
+			gr_get_string_size(xoutofy, &wr, &h, &aw);
+			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
+			
+			sprintf(complete, "???% complete");
+			gr_get_string_size(complete, &wr, &h, &aw);
+			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
+		}
+		sprintf(toNext, "1-up in %i", 50000 - Players[Player_num].score % 50000);
+		gr_get_string_size(toNext, &wr, &h, &aw);
+		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.12), "%s", toNext);
 	}
 }
 

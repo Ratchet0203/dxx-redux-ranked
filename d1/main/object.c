@@ -1530,6 +1530,8 @@ void dead_player_frame(void)
 				}
 				else {
 					// Y'know, I really don't understand why all these TXT macros exist.
+					Ranking.deathCount++;
+					Ranking.noDamage = 0; // In case someone dies to something that doesn't remove no damage status.
 					if (Players[Player_num].hostages_on_board > 1)
 						HUD_init_message(HM_DEFAULT, "Ship destroyed, %i hostages lost! Deaths: %i", Players[Player_num].hostages_on_board, Ranking.deathCount);
 					else if (Players[Player_num].hostages_on_board == 1)
@@ -1617,8 +1619,6 @@ void dead_player_frame(void)
 //	------------------------------------------------------------------------------------------------------------------
 void start_player_death_sequence(object* player)
 {
-	Ranking.deathCount++;
-	Ranking.noDamage = 0; // In case someone dies to something that doesn't remove no damage status.
 	int	objnum;
 
 	Assert(player == ConsoleObject);
