@@ -716,7 +716,7 @@ void hud_show_score()
 			sprintf(score_str, "%s: %5d", TXT_SCORE, Players[Player_num].score);
 		else {
 			score = drawHudRankInfo();
-			sprintf(score_str, "%5d", score);
+			sprintf(score_str, "Total: %5d", score);
 		}
   	}
 
@@ -826,8 +826,6 @@ void sb_show_score()
 
 	if ( (Game_mode & GM_MULTI) && !((Game_mode & GM_MULTI_COOP) || (Game_mode & GM_MULTI_ROBOTS)) )
 		gr_printf(HUD_SCALE_X(SB_SCORE_LABEL_X),HUD_SCALE_Y(SB_SCORE_Y),"%s:", TXT_KILLS);
-	else
-		gr_printf(HUD_SCALE_X(SB_SCORE_LABEL_X),HUD_SCALE_Y(SB_SCORE_Y),"%s:", TXT_SCORE);
 
 	gr_set_curfont( GAME_FONT );
 	if ( (Game_mode & GM_MULTI) && !( (Game_mode & GM_MULTI_COOP) || (Game_mode & GM_MULTI_ROBOTS) ) )
@@ -838,7 +836,7 @@ void sb_show_score()
 			sprintf(score_str, "%5d", Players[pnum].score);
 		else {
 			score = drawHudRankInfo();
-			sprintf(score_str, "%5d", score);
+			sprintf(score_str, "Total: %5d", score);
 		}
 	}
 	gr_get_string_size(score_str, &w, &h, &aw );

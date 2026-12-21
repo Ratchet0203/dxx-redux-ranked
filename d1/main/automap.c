@@ -253,6 +253,10 @@ void name_frame(automap* am)
 	gr_printf((SWIDTH / 64), (SHEIGHT * 0.03), "%s", name_level_left);
 	gr_get_string_size(name_level_right, &wr, &h, &aw);
 	gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.03), "%s", name_level_right);
+	
+	sprintf(vanillaScore, "Vanilla score: %i", cheats.enabled ? 0 : Players[Player_num].score);
+	gr_get_string_size(vanillaScore, &wr, &h, &aw);
+	gr_printf((SWIDTH / 64), (SHEIGHT * 0.06), "%s", vanillaScore);
 
 	// Show how much of the level the player has done, out of the total if they've beaten it before.
 	if (!Ranking.modDisabled) {
@@ -280,9 +284,6 @@ void name_frame(automap* am)
 			gr_get_string_size(complete, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
 		}
-		sprintf(vanillaScore, "Vanilla score: %i", cheats.enabled ? 0 : Players[Player_num].score);
-		gr_get_string_size(vanillaScore, &wr, &h, &aw);
-		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.12), "%s", vanillaScore);
 	}
 }
 

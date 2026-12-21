@@ -873,10 +873,9 @@ int options_menuset(newmenu *menu, d_event *event, void *userdata)
 				case  4: change_res();			break;
 				case  5: graphics_config();		break;
 				case  7: ReorderPrimary();		break;
-				case  8: ReorderSecondary();		break;
+				case  8: ReorderSecondary();	break;
 				case  9: do_misc_menu();		break;
-				case 10: do_obs_menu();         break;
-				case 11: do_rso_menu();			break;
+				case 10: do_rso_menu();			break;
 			}
 			return 1;	// stay in menu until escape
 			break;
@@ -2036,7 +2035,7 @@ void print_other_team_color(char* color_string, int color_string_length, int col
 
 void do_misc_menu()
 {
-	newmenu_item m[40];
+	newmenu_item m[25];
 	int i = 0;
 	struct misc_menu_data misc_menu_data;
 
@@ -2073,85 +2072,22 @@ void do_misc_menu()
 		m[12].type = NM_TYPE_TEXT;
 		m[12].text = "";
 
-		m[13].type = NM_TYPE_TEXT;
-		m[13].text = "Automatically Start Demos:";
+		ADD_CHECK(13, "Automatically Start Demos", PlayerCfg.AutoDemoSp);
+		ADD_CHECK(14, "Silent (Don't Show Prompts)", PlayerCfg.AutoDemoHideUi);
 
-		ADD_CHECK(14, "Single-Player", PlayerCfg.AutoDemoSp);
-		ADD_CHECK(15, "Multiplayer", PlayerCfg.AutoDemoMp);
-		ADD_CHECK(16, "Silent (Don't Show Prompts)", PlayerCfg.AutoDemoHideUi);
+		m[15].type = NM_TYPE_TEXT;
+		m[15].text = "";
 
-		m[17].type = NM_TYPE_TEXT;
-		m[17].text = "";
-
-		ADD_CHECK(18, "Movie Subtitles",GameCfg.MovieSubtitles);
-		ADD_CHECK(19, "No redundant pickup messages",PlayerCfg.NoRedundancy);
-		ADD_CHECK(20, "Show Player chat only (Multi)",PlayerCfg.MultiMessages);
-		ADD_CHECK(21, "No Rankings (Multi)",PlayerCfg.NoRankings);
-		ADD_CHECK(22, "Free Flight controls in Automap",PlayerCfg.AutomapFreeFlight);
-		ADD_CHECK(23, "No Weapon Autoselect when firing",PlayerCfg.NoFireAutoselect);
-		ADD_CHECK(24, "Autoselect after firing",PlayerCfg.SelectAfterFire);
-		ADD_CHECK(25, "Only Cycle Autoselect Weapons",PlayerCfg.CycleAutoselectOnly);
-		ADD_CHECK(26, "Classic No Ammo Autoselect",PlayerCfg.ClassicAutoselectWeapon);
-		ADD_CHECK(27, "Ammo Warnings",PlayerCfg.VulcanAmmoWarnings);
-		ADD_CHECK(28, "Shield Warnings",PlayerCfg.ShieldWarnings);
-		ADD_CHECK(29, "No Player Chat Sound",PlayerCfg.NoChatSound);
-
-		m[30].type = NM_TYPE_TEXT;
-		m[30].text = "";
-
-		m[31].type = NM_TYPE_TEXT;
-		m[31].text = "My Ship Colors:";
-
-		print_ship_color(misc_menu_data.preferred_color, SDL_arraysize(misc_menu_data.preferred_color),
-			PlayerCfg.ShipColor);
-		m[32].type = NM_TYPE_SLIDER;
-		m[32].value = PlayerCfg.ShipColor;
-		m[32].text = misc_menu_data.preferred_color;
-		m[32].min_value = 0;
-		m[32].max_value = 8;
-
-		print_missile_color(misc_menu_data.missile_color, SDL_arraysize(misc_menu_data.missile_color),
-			PlayerCfg.MissileColor);
-		m[33].type = NM_TYPE_SLIDER;
-		m[33].value = PlayerCfg.MissileColor;
-		m[33].text = misc_menu_data.missile_color;
-		m[33].min_value = 0;
-		m[33].max_value = 8;
-
-		ADD_CHECK(34, "Show Custom Ship Colors", PlayerCfg.ShowCustomColors);
-
-		m[35].type = NM_TYPE_TEXT;
-		m[35].text = "";
-
-		m[36].type = NM_TYPE_TEXT;
-		m[36].text = "Team Colors:";
-
-		print_my_team_color(misc_menu_data.my_team_color, SDL_arraysize(misc_menu_data.my_team_color),
-			PlayerCfg.MyTeamColor);
-		m[37].type = NM_TYPE_SLIDER;
-		m[37].value = PlayerCfg.MyTeamColor;
-		m[37].text = misc_menu_data.my_team_color;
-		m[37].min_value = 0;
-		m[37].max_value = 8;
-
-		print_other_team_color(misc_menu_data.other_team_color, SDL_arraysize(misc_menu_data.other_team_color),
-			PlayerCfg.OtherTeamColor);
-		m[38].type = NM_TYPE_SLIDER;
-		m[38].value = PlayerCfg.OtherTeamColor;
-		m[38].text = misc_menu_data.other_team_color;
-		m[38].min_value = 0;
-		m[38].max_value = 8;
-
-		if (PlayerCfg.MyTeamColor == 8 && PlayerCfg.OtherTeamColor == 8) {
-			// If we're not setting explicit team colors, we don't override what the game host picked
-			m[39].type = NM_TYPE_TEXT;
-			m[39].text = "Ignore Per-Game Team Colors (N/A)";
-		} else {
-			m[39].type = NM_TYPE_CHECK;
-			m[39].text = "Ignore Per-Game Team Colors";
-		}
-		m[39].value = PlayerCfg.PreferMyTeamColors;
-
+		ADD_CHECK(16, "Movie Subtitles",GameCfg.MovieSubtitles);
+		ADD_CHECK(17, "No redundant pickup messages",PlayerCfg.NoRedundancy);
+		ADD_CHECK(18, "Free Flight controls in Automap",PlayerCfg.AutomapFreeFlight);
+		ADD_CHECK(19, "No Weapon Autoselect when firing",PlayerCfg.NoFireAutoselect);
+		ADD_CHECK(20, "Autoselect after firing",PlayerCfg.SelectAfterFire);
+		ADD_CHECK(21, "Only Cycle Autoselect Weapons",PlayerCfg.CycleAutoselectOnly);
+		ADD_CHECK(22, "Classic No Ammo Autoselect",PlayerCfg.ClassicAutoselectWeapon);
+		ADD_CHECK(23, "Ammo Warnings",PlayerCfg.VulcanAmmoWarnings);
+		ADD_CHECK(24, "Shield Warnings",PlayerCfg.ShieldWarnings);
+	
 		i = newmenu_do1(NULL, "Misc Options", SDL_arraysize(m), m, menu_misc_options_handler, &misc_menu_data, i);
 
 		PlayerCfg.AutoLeveling			= m[0].value;
@@ -2170,23 +2106,17 @@ void do_misc_menu()
 		else if (m[11].value) {
 			PlayerCfg.DemoRecordingIndicator = 2;
 		}
-		PlayerCfg.AutoDemoSp			= m[14].value;
-		PlayerCfg.AutoDemoMp			= m[15].value;
-		PlayerCfg.AutoDemoHideUi		= m[16].value;
-		GameCfg.MovieSubtitles 			= m[18].value;
-		PlayerCfg.NoRedundancy 			= m[19].value;
-		PlayerCfg.MultiMessages 		= m[20].value;
-		PlayerCfg.NoRankings 			= m[21].value;
-		PlayerCfg.AutomapFreeFlight		= m[22].value;
-		PlayerCfg.NoFireAutoselect		= m[23].value;
-		PlayerCfg.SelectAfterFire		= m[24].value; if(PlayerCfg.SelectAfterFire) { PlayerCfg.NoFireAutoselect = 1; }
-		PlayerCfg.CycleAutoselectOnly		= m[25].value;
-		PlayerCfg.ClassicAutoselectWeapon = m[26].value;
-		PlayerCfg.VulcanAmmoWarnings = m[27].value;
-		PlayerCfg.ShieldWarnings = m[28].value;
-		PlayerCfg.NoChatSound = m[29].value;
-		PlayerCfg.ShowCustomColors = m[34].value;
-		PlayerCfg.PreferMyTeamColors = (PlayerCfg.MyTeamColor == 8 && PlayerCfg.OtherTeamColor == 8) ? 0 : m[39].value;
+		PlayerCfg.AutoDemoSp			= m[13].value;
+		PlayerCfg.AutoDemoHideUi		= m[14].value;
+		GameCfg.MovieSubtitles 			= m[16].value;
+		PlayerCfg.NoRedundancy 			= m[17].value;
+		PlayerCfg.AutomapFreeFlight		= m[18].value;
+		PlayerCfg.NoFireAutoselect		= m[19].value;
+		PlayerCfg.SelectAfterFire		= m[20].value; if(PlayerCfg.SelectAfterFire) { PlayerCfg.NoFireAutoselect = 1; }
+		PlayerCfg.CycleAutoselectOnly		= m[21].value;
+		PlayerCfg.ClassicAutoselectWeapon = m[22].value;
+		PlayerCfg.VulcanAmmoWarnings = m[23].value;
+		PlayerCfg.ShieldWarnings = m[24].value;
 
 	} while( i>-1 );
 
