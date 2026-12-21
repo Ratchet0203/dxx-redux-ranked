@@ -397,7 +397,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		int levelPoints = Current_level_num > 0 ? (Ranking.maxScore / 3) - Ranking.num_hostages * 5000 : (Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000;
 		int parTime = Current_level_num > 0 ? Ranking.parTime : Ranking.secretParTime;
 		int playerPoints = Current_level_num > 0 ? Ranking.levelScore : Ranking.secretLevelScore;
-		double playerTime = Current_level_num > 0 ? Ranking.level_time : f2fl(Ranking.secretlevel_time);
+		double playerTime = Current_level_num > 0 ? Ranking.level_time : Ranking.secretlevel_time;
 		int playerHostages = Current_level_num > 0 ? Players[Player_num].hostages_on_board : Ranking.secret_hostages_on_board;
 		int deathCount = Current_level_num > 0 ? (Ranking.noDamage ? -1 : Ranking.deathCount) : (Ranking.secretNoDamage ? -1 : Ranking.secretDeathCount);
 		int loadCount = Current_level_num > 0 ? Ranking.loadCount : Ranking.secretLoadCount;
@@ -864,7 +864,7 @@ int drawHudRankInfo()
 	int levelPoints = Current_level_num > 0 ? (Ranking.maxScore / 3) - Ranking.num_hostages * 5000 : (Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000;
 	int parTime = Current_level_num > 0 ? Ranking.parTime : Ranking.secretParTime;
 	int playerPoints = Current_level_num > 0 ? Ranking.levelScore : Ranking.secretLevelScore;
-	double playerTime = Current_level_num > 0 ? f2fl(Players[Player_num].time_level) : f2fl(Ranking.secretlevel_time);
+	double playerTime = Current_level_num > 0 ? f2fl(Players[Player_num].time_level) : Ranking.secretlevel_time;
 	int playerHostages = Current_level_num > 0 ? Players[Player_num].hostages_on_board : Ranking.secret_hostages_on_board;
 	int deathCount = Current_level_num > 0 ? (Ranking.noDamage ? -1 : Ranking.deathCount) : (Ranking.secretNoDamage ? -1 : Ranking.secretDeathCount);
 	int loadCount = Current_level_num > 0 ? Ranking.loadCount : Ranking.secretLoadCount;

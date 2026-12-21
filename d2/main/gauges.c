@@ -1566,8 +1566,8 @@ void show_time()
 	int mins = f2fl(Players[Player_num].time_level + Players[Player_num].hours_level * 3600 * F1_0) / 60;
 	double secs = f2fl(Players[Player_num].time_level + Players[Player_num].hours_level * 3600 * F1_0) - mins * 60;
 	if (Current_level_num < 0) {
-		mins = Ranking.secretlevel_time / (60 * F1_0);
-		secs = ((double)Ranking.secretlevel_time / F1_0) - mins * 60;
+		mins = Ranking.secretlevel_time / 60;
+		secs = Ranking.secretlevel_time - mins * 60;
 	}
 
 	gr_set_curfont(GAME_FONT);
@@ -1590,7 +1590,7 @@ void show_time()
 		else {
 			mins = Ranking.secretParTime / 60;
 			secs = Ranking.secretParTime - mins * 60;
-			if (f2fl(Ranking.secretlevel_time) > Ranking.secretParTime)
+			if (Ranking.secretlevel_time > Ranking.secretParTime)
 				gr_set_fontcolor(BM_XRGB(255, 0, 0), -1);
 		}
 		if (secs < 10 || secs == 60)

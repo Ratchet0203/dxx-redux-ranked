@@ -550,7 +550,7 @@ void update_player_stats()
 		if (Current_level_num > 0)
 			Players[Player_num].time_level += FrameTime;
 		else
-			Ranking.secretlevel_time += FrameTime;
+			Ranking.secretlevel_time += f2fl(FrameTime);
 	}
 	if ( Players[Player_num].time_level > i2f(3600) )	{
 		Players[Player_num].time_level -= i2f(3600);
