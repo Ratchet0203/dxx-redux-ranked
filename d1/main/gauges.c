@@ -864,7 +864,7 @@ void sb_show_score()
 	}
 	gr_get_string_size(score_str, &w, &h, &aw );
 
-	x = HUD_SCALE_X(SB_SCORE_RIGHT)-w-FSPACX(1);
+	x = HUD_SCALE_X(SB_SCORE_RIGHT)-w-FSPACX(2);
 	y = HUD_SCALE_Y(SB_SCORE_Y);
 	
 	if (score < 0)
@@ -907,7 +907,7 @@ void sb_show_score_added()
 			sprintf(score_str, "%5d", score_display);
 
 		gr_get_string_size(score_str, &w, &h, &aw );
-		x = HUD_SCALE_X(SB_SCORE_ADDED_RIGHT)-w-FSPACX(10);
+		x = HUD_SCALE_X(SB_SCORE_ADDED_RIGHT)-w-FSPACX(2);
 		gr_set_fontcolor(BM_XRGB(0, color, 0),-1 );
 		gr_string(x, HUD_SCALE_Y(SB_SCORE_ADDED_Y), score_str);
 	} else {

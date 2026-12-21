@@ -2514,7 +2514,7 @@ void do_options_menu()
 {
 	newmenu_item *m;
 
-	MALLOC(m, newmenu_item, 12);
+	MALLOC(m, newmenu_item, 11);
 	if (!m)
 		return;
 
@@ -2528,12 +2528,11 @@ void do_options_menu()
 	m[ 7].type = NM_TYPE_MENU;   m[ 7].text="Primary autoselect ordering...";
 	m[ 8].type = NM_TYPE_MENU;   m[ 8].text="Secondary autoselect ordering...";
 	m[ 9].type = NM_TYPE_MENU;   m[ 9].text="Misc Options...";
-	m[10].type = NM_TYPE_MENU;   m[10].text="Observer Options...";
-	m[11].type = NM_TYPE_MENU;   m[11].text="d2x-redux-ranked options...";
+	m[10].type = NM_TYPE_MENU;   m[10].text="d2x-redux-ranked options...";
 
 	// Fall back to main event loop
 	// Allows clean closing and re-opening when resolution changes
-	newmenu_do3( NULL, TXT_OPTIONS, 12, m, options_menuset, NULL, 0, NULL );
+	newmenu_do3( NULL, TXT_OPTIONS, 11, m, options_menuset, NULL, 0, NULL );
 }
 
 #ifndef RELEASE

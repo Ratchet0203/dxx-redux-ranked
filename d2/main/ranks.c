@@ -257,17 +257,17 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	// Why 3000? The goal is making them contribute 10k each to a level's TOTAL possible score, which is either the S-rank or X-rank score, depending on whether you want to count no damage bonus.
 	// This means their level score value will be multiplied by 3x or 3.75x. To make this 10k, we use either 3333 or 2667. Both of these values are valid but also ugly, so I went straight down the middle at 3k.
 	// Time bonus starts at twice the max level + hostage scores, and has a half life of the par time. Faster = better, pretty obvious what this rewards.
-	// Hostage bonus is 5000 points per hostage exited. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, and no difficulty multiplier to keep mod scoring balanced.
+	// Hostage bonus is 5000 points per hostage alive at the end. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, and no difficulty multiplier, since that's skill bonus' job.
 	// Skill bonus is the same as vanilla, except both games have Descent 2's difficulty multiplier, and Rookie's is half of Hotshot's instead of 0, to incentivize playing all five difficulties.
-	// It's also based on time and hostage points as well, not just level points. The difficulty multiplier is 0/0.125/0.25/0.375/0.5.
+	// It's also based on time and hostage points as well, not just level points, so things stay even and high difficulty speedruns are rewarded more. The difficulty multiplier is 0/0.125/0.25/0.375/0.5.
 	// All above ensures that 100% level+hostage points at par with no deaths will always give you exactly enough for B+/A-/A/A+/S (unless no damage).
 	// In this case, level+hostage points and time points are always weighted 50-50, meaning what you do is just as important as how fast you do it.
 	// any% playstyle should be equally viable as 100% on average, however, as any missed level/hostage points will be made up by the time bonus gained from skipping them.
 	// Any points from randomly dropped bots that aren't killed go in a separate penalty to keep score requirements for levels regardless of bot drops. missedRngPoints is that penalty.
-	// Death/load penalty gets worse the more times you load or die, with its harshness scaling directly with the par time and ratio of level points achieved (completion).
-	// effectiveDeathLoadCount is the scaled value. Every two effectiveDeathLoadCount = half the score loss of the previous two, meaning a logarithmic curve with a max penalty of -2 letter ranks.
+	// Death/load penalty gets worse the more times you load or die, with its harshness scaling directly with the par time and ratio of level points achieved (completion). effectiveDeathLoadCount is the scaled value.
+	// The first two effectiveDeathLoadCount takes one letter rank of points, with each additional two being taking half of the previous two, meaning a logarithmic curve with a max penalty of -2 letter ranks.
 	// Par time matters because with the same skill, more deaths/loads will happen the longer a level is. Completion matters because a certain death/load count is worse if it only happened after less content
-	// which is a perfect counter to cheesing countdown levels by blowing reactor and suiciding immediately for time bonus. Btw yes, deaths and loads have equal weight for the penalty.
+	// which is a perfect counter to cheesing countdown levels by blowing reactor and suiciding immediately for time bonus. Deaths and loads have equal weight for the penalty.
 	// No damage = +1 letter rank, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met. Also scales with completion to ensure no damage is only awarded for actually fighting robots.
 	// NOTE: Vanilla score is still tracked in the background to increment lives and submit to the high scores board as normal. It's just hidden most of the time.
 	timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);

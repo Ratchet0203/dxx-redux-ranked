@@ -413,7 +413,7 @@ static const char *const system_name[] = {
 
 void name_frame(automap *am)
 {
-	char	name_level_left[128],name_level_right[128], xoutofy[128], complete[128], toNext[16];
+	char	name_level_left[128],name_level_right[128], xoutofy[128], complete[128], vanillaScore[32];
 	int wr,h,aw;
 
 	if (Current_level_num > 0)
@@ -459,9 +459,9 @@ void name_frame(automap *am)
 			gr_get_string_size(complete, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
 		}
-		sprintf(toNext, "1-up in %i", 50000 - Players[Player_num].score % 50000);
-		gr_get_string_size(toNext, &wr, &h, &aw);
-		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.12), "%s", toNext);
+		sprintf(vanillaScore, "Vanilla score: %i", cheats.enabled ? 0 : Players[Player_num].score);
+		gr_get_string_size(vanillaScore, &wr, &h, &aw);
+		gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.12), "%s", vanillaScore);
 	}
 }
 
