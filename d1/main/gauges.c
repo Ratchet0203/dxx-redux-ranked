@@ -738,7 +738,7 @@ void hud_show_score()
 			sprintf(score_str, "%5d", Players[Player_num].score);
 		else {
 			score = drawHudRankInfo();
-			sprintf(score_str, "%5d", drawHudRankInfo());
+			sprintf(score_str, "%5d", score);
 		}
 	}
 
