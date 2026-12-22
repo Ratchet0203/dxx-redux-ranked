@@ -722,7 +722,7 @@ void hud_show_score()
 {
 	char	score_str[20];
 	int	w, h, aw;
-	int score;
+	int score = 0;
 
 	int pnum = get_pnum_for_hud();
 
@@ -737,14 +737,18 @@ void hud_show_score()
 		if (!(Newdemo_state == ND_STATE_NORMAL || Newdemo_state == ND_STATE_RECORDING) || Ranking.modDisabled == 1)
 			sprintf(score_str, "%5d", Players[Player_num].score);
 		else {
-			score = drawHudRankInfo();
-			sprintf(score_str, "Total: %5d", score);
+			if (PlayerCfg.RealTimeScoreDisplay) {
+				score = drawHudRankInfo();
+				sprintf(score_str, "Total: %5d", score);
+			}
+			else
+				sprintf(score_str, "%s: %5d", TXT_SCORE, Ranking.levelScore);
 		}
 	}
 
 	gr_get_string_size(score_str, &w, &h, &aw );
 
-	if (score < 0)
+	if (score < 0 && PlayerCfg.RealTimeScoreDisplay)
 			gr_set_fontcolor(BM_XRGB(31, 0, 0), -1);
 	else {
 		if (Color_0_31_0 == -1)
@@ -839,7 +843,7 @@ void sb_show_score()
 	char	score_str[20];
 	int x,y;
 	int	w, h, aw;
-	int score;
+	int score = 0;
 
 	int pnum = get_pnum_for_hud();
 
@@ -856,8 +860,12 @@ void sb_show_score()
 		if (Ranking.modDisabled)
 			sprintf(score_str, "%5d", Players[pnum].score);
 		else {
-			score = drawHudRankInfo();
-			sprintf(score_str, "Total: %5d", score);
+			if (PlayerCfg.RealTimeScoreDisplay) {
+				score = drawHudRankInfo();
+				sprintf(score_str, "Total: %5d", score);
+			}
+			else
+				sprintf(score_str, "%s: %5d", TXT_SCORE, Ranking.levelScore);
 		}
 	}
 	gr_get_string_size(score_str, &w, &h, &aw );
@@ -865,7 +873,7 @@ void sb_show_score()
 	x = HUD_SCALE_X(SB_SCORE_RIGHT)-w-FSPACX(2);
 	y = HUD_SCALE_Y(SB_SCORE_Y);
 	
-	if (score < 0)
+	if (score < 0 && PlayerCfg.RealTimeScoreDisplay)
 		gr_set_fontcolor(BM_XRGB(31,0,0),-1 );
 	else
 		gr_set_fontcolor(BM_XRGB(0,31,0),-1 );

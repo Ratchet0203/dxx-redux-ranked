@@ -126,6 +126,8 @@ int new_player_config()
 	PlayerCfg.RankShowPlusMinus = 1;
 	PlayerCfg.Speedometer = 0;
 	PlayerCfg.ColdStart = 0;
+	PlayerCfg.RealTimeScoreDisplay = 2;
+	PlayerCfg.ShowVanillaScore = 1;
 	PlayerCfg.UsePsxSolarmap = 0;
 	for (int obs_mode = 0; obs_mode < NUM_OBS_MODES; obs_mode++) {
 		PlayerCfg.ObsTurbo[obs_mode] = 0;
@@ -470,6 +472,10 @@ int read_player_d1x(char *filename)
 					PlayerCfg.Speedometer = atoi(line);
 				if (!strcmp(word, "COLDSTART"))
 					PlayerCfg.ColdStart = atoi(line);
+				if (!strcmp(word, "REALTIMESCOREDISPLAY"))
+					PlayerCfg.RealTimeScoreDisplay = atoi(line);
+				if (!strcmp(word, "VANILLASCORE"))
+					PlayerCfg.ShowVanillaScore = atoi(line);
 				if (!strcmp(word, "USEPSXSOLARMAP"))
 					PlayerCfg.UsePsxSolarmap = atoi(line);
 				//if(!strcmp(word,"QUIETPLASMA"))
@@ -938,6 +944,8 @@ int write_player_d1x(char *filename)
 		PHYSFSX_printf(fout, "speedometer=%i\n", PlayerCfg.Speedometer);
 		PHYSFSX_printf(fout, "coldstart=%i\n", PlayerCfg.ColdStart);
 		PHYSFSX_printf(fout, "usepsxsolarmap=%i\n", PlayerCfg.UsePsxSolarmap);
+		PHYSFSX_printf(fout, "realtimescoredisplay=%i\n", PlayerCfg.RealTimeScoreDisplay);
+		PHYSFSX_printf(fout, "vanillascore=%i\n", PlayerCfg.ShowVanillaScore);
 		//PHYSFSX_printf(fout,"quietplasma=%i\n",PlayerCfg.QuietPlasma);	
 		PHYSFSX_printf(fout,"maxfps=%i\n",PlayerCfg.maxFps);	
 		PHYSFSX_printf(fout,"nochatsound=%i\n",PlayerCfg.NoChatSound);

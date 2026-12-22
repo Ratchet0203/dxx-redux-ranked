@@ -510,7 +510,14 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					else
 						sprintf(m_str[c++], "");
-					sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score); // Show players' base game score at the end of each level, so they can still compete with it when using the mod.
+					if (PlayerCfg.ShowVanillaScore) {
+						if (PlayerCfg.ShowVanillaScore == 2)
+							sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score);
+						else
+							sprintf(m_str[c++], "1-up in:\t      %i", 50000 - Players[Player_num].score % 50000);
+					}
+					else
+						sprintf(m_str[c++], "");
 				}
 			}
 		}
@@ -744,33 +751,35 @@ int drawHudRankInfo()
 	// Get a score from the mod info, get a rank from the score, get an image from the rank to display, then return the score for the HUD string to read.
 	double playerTime = f2fl(Players[Player_num].time_level);
 	int score = calculateRankScore(Ranking.maxScore, playerTime, Ranking.parTime, Players[Player_num].hostages_on_board, Ranking.levelScore, Difficulty_level, (Ranking.maxScore / 3) - Ranking.num_hostages * HOSTAGE_BONUS, Ranking.missedRngPoints, Ranking.noDamage ? -1 : Ranking.deathCount, Ranking.loadCount);
-	int rank = adjustRanks(calculateRank(score, Ranking.maxScore), 1);
-	grs_bitmap* bm = RankBitmaps[rank + 29];
-	grs_bitmap* screen;
-	int x, y, w, h;
-	if (PlayerCfg.CurrentCockpitMode == CM_STATUS_BAR) {
-		screen = &grd_curcanv->cv_bitmap;
-		if (GameArg.GfxHiresFNTAvailable)
-			h = screen->bm_h * 0.019;
-		else
-			h = screen->bm_h * 0.024;
-		x = screen->bm_w * 0.94;
-		y = screen->bm_h * 0.79;
-	}
-	else {
-		screen = grd_curcanv->cv_bitmap.bm_parent;
-		if (GameArg.GfxHiresFNTAvailable) {
-			h = screen->bm_h * 0.019;
-			x = screen->bm_w * 0.975;
+	if (PlayerCfg.RealTimeScoreDisplay == 2) {
+		int rank = adjustRanks(calculateRank(score, Ranking.maxScore), 1);
+		grs_bitmap* bm = RankBitmaps[rank + 29];
+		grs_bitmap* screen;
+		int x, y, w, h;
+		if (PlayerCfg.CurrentCockpitMode == CM_STATUS_BAR) {
+			screen = &grd_curcanv->cv_bitmap;
+			if (GameArg.GfxHiresFNTAvailable)
+				h = screen->bm_h * 0.019;
+			else
+				h = screen->bm_h * 0.024;
+			x = screen->bm_w * 0.94;
+			y = screen->bm_h * 0.79;
 		}
 		else {
-			h = screen->bm_h * 0.024;
-			x = screen->bm_w * 0.97;
+			screen = grd_curcanv->cv_bitmap.bm_parent;
+			if (GameArg.GfxHiresFNTAvailable) {
+				h = screen->bm_h * 0.019;
+				x = screen->bm_w * 0.975;
+			}
+			else {
+				h = screen->bm_h * 0.024;
+				x = screen->bm_w * 0.97;
+			}
+			y = screen->bm_h * 0.0036;
 		}
-		y = screen->bm_h * 0.0036;
+		w = h * 1.6;
+		ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
 	}
-	w = h * 1.6;
-	ogl_ubitmapm_cs(x, y, w, h, bm, -1, F1_0);
 	return score;
 }
 
@@ -957,16 +966,36 @@ int ranks_menu_keycommand(listbox* lb, d_event* event)
 	return 0;
 }
 
+int rso_menuset(newmenu* menu, d_event* event, void* userdata)
+{
+	newmenu_item* items = newmenu_get_items(menu);
+	int citem = newmenu_get_citem(menu);
+
+	userdata = userdata;
+
+	switch (event->type)
+	{
+	case EVENT_NEWMENU_CHANGED:
+		if (citem > 4 && citem < 8)
+			PlayerCfg.RealTimeScoreDisplay = 7 - citem;
+		if (citem > 9 && citem < 13)
+			PlayerCfg.ShowVanillaScore = 12 - citem;
+		break;
+	}
+
+	return 0;
+}
+
 void do_rso_menu()
 {
-	newmenu_item m[4];
+	newmenu_item m[15];
 	int i = 0;
 	struct misc_menu_data misc_menu_data;
 
 	ADD_CHECK(0, "Show +/- on rank letters", PlayerCfg.RankShowPlusMinus);
 	ADD_CHECK(1, "Show speedometer below crosshair", PlayerCfg.Speedometer);
 	ADD_CHECK(2, "Always cold start levels", PlayerCfg.ColdStart);
-	ADD_CHECK(3, "Use PSX world map", PlayerCfg.UsePsxSolarmap);
+	ADD_CHECK(3, "Real time total score", PlayerCfg.RealTimeScoreDisplay);
 
 	m[0].type = NM_TYPE_CHECK;
 	m[0].text = "Show +/- on rank letters";
@@ -977,15 +1006,62 @@ void do_rso_menu()
 	m[2].type = NM_TYPE_CHECK;
 	m[2].text = "Always cold start levels";
 
-	m[3].type = NM_TYPE_CHECK;
-	m[3].text = "Use PSX world map";
+	m[3].type = NM_TYPE_TEXT;
+	m[3].text = "";
+	
+	m[4].type = NM_TYPE_TEXT;
+	m[4].text = "Live total score display";
 
-	i = newmenu_do1(NULL, "d1x-redux-ranked options", SDL_arraysize(m), m, NULL, &misc_menu_data, i);
+	m[5].type = NM_TYPE_RADIO;
+	m[5].text = "Full";
+	m[5].value = PlayerCfg.RealTimeScoreDisplay == 2;
+	m[5].group = 0;
+
+	m[6].type = NM_TYPE_RADIO;
+	m[6].text = "No rank";
+	m[6].value = PlayerCfg.RealTimeScoreDisplay == 1;
+	m[6].group = 0;
+
+	m[7].type = NM_TYPE_RADIO;
+	m[7].text = "Off (level score)";
+	m[7].value = PlayerCfg.RealTimeScoreDisplay == 0;
+	m[7].group = 0;
+
+	m[8].type = NM_TYPE_TEXT;
+	m[8].text = "";
+
+	m[9].type = NM_TYPE_TEXT;
+	m[9].text = "Vanilla score display";
+
+	m[10].type = NM_TYPE_RADIO;
+	m[10].text = "Full";
+	m[10].value = PlayerCfg.ShowVanillaScore == 2;
+	m[10].group = 1;
+
+	m[11].type = NM_TYPE_RADIO;
+	m[11].text = "Points from 1-up";
+	m[11].value = PlayerCfg.ShowVanillaScore == 1;
+	m[11].group = 1;
+
+	m[12].type = NM_TYPE_RADIO;
+	m[12].text = "Off";
+	m[12].value = PlayerCfg.ShowVanillaScore == 0;
+	m[12].group = 1;
+
+	m[13].type = NM_TYPE_TEXT;
+	m[13].text = "";
+
+	ADD_CHECK(14, "Use PSX world map", PlayerCfg.UsePsxSolarmap);
+
+	m[14].type = NM_TYPE_CHECK;
+	m[14].text = "Use PSX world map";
+
+	i = newmenu_do1(NULL, "d1x-redux-ranked options", SDL_arraysize(m), m, rso_menuset, &misc_menu_data, i);
 
 	PlayerCfg.RankShowPlusMinus = m[0].value;
 	PlayerCfg.Speedometer = m[1].value;
 	PlayerCfg.ColdStart = m[2].value;
-	PlayerCfg.UsePsxSolarmap = m[3].value;
+	PlayerCfg.UsePsxSolarmap = m[14].value;
 }
 
 void calculateAggregateRank(mle mission, int missionIndex)

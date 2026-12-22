@@ -254,9 +254,14 @@ void name_frame(automap* am)
 	gr_get_string_size(name_level_right, &wr, &h, &aw);
 	gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.03), "%s", name_level_right);
 	
-	sprintf(vanillaScore, "Vanilla score: %i", cheats.enabled ? 0 : Players[Player_num].score);
-	gr_get_string_size(vanillaScore, &wr, &h, &aw);
-	gr_printf((SWIDTH / 64), (SHEIGHT * 0.06), "%s", vanillaScore);
+	if (PlayerCfg.ShowVanillaScore) {
+		if (PlayerCfg.ShowVanillaScore == 2)
+			sprintf(vanillaScore, "Vanilla score: %i", cheats.enabled ? 0 : Players[Player_num].score);
+		else
+			sprintf(vanillaScore, "1-up in %i", 50000 - Players[Player_num].score % 50000);
+		gr_get_string_size(vanillaScore, &wr, &h, &aw);
+		gr_printf((SWIDTH / 64), (SHEIGHT * 0.06), "%s", vanillaScore);
+	}
 
 	// Show how much of the level the player has done, out of the total if they've beaten it before.
 	if (!Ranking.modDisabled) {
@@ -264,7 +269,7 @@ void name_frame(automap* am)
 		if (Ranking.alreadyBeaten) {
 			int levelPoints = ((Ranking.maxScore / 3) - Ranking.num_hostages * HOSTAGE_BONUS) - Ranking.missedRngPoints;
 
-			sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
+			sprintf(xoutofy, "Score: %i/%i", playerPoints, levelPoints);
 			gr_get_string_size(xoutofy, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
 
@@ -276,7 +281,7 @@ void name_frame(automap* am)
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
 		}
 		else {
-			sprintf(xoutofy, "%i/??? points", playerPoints);
+			sprintf(xoutofy, "Score: %i/???", playerPoints);
 			gr_get_string_size(xoutofy, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
 
