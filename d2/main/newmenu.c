@@ -78,6 +78,8 @@ extern int Missile_gun;
 
 extern fix Omega_charge;
 
+extern int Entered_from_level;
+
 grs_bitmap nm_background;
 grs_bitmap *nm_background_sub = NULL;
 
@@ -1019,7 +1021,7 @@ int newmenu_key_command(window *wind, d_event *event, newmenu *menu)
 			break;
 
 		case KEY_R: // Allow restarting level from result screen with R.
-			if (RestartLevel.isResults && !modDisabled) {
+			if (RestartLevel.isResults && !modDisabled && Entered_from_level) {
 				if (item->type == NM_TYPE_INPUT_MENU)
 					item->group = 0;	// go out of editing mode
 				// Tell callback, allow staying in menu

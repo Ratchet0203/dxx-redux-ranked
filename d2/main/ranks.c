@@ -73,6 +73,7 @@ void resetSecretRankedStuff()
 {
 	Ranking.secretDeathCount = 0;
 	Ranking.secretLoadCount = 0;
+	calc_frame_time(); // Without this, the timer would start at however many seconds you looked at the result screen before restarting.
 	Ranking.secretlevel_time = 0;
 	Ranking.secretExcludePoints = 0;
 	Ranking.secretLevelScore = 0;
@@ -355,7 +356,6 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			endgame_points = is_last_level = 0;
 		if (!cheats.enabled)
 			add_bonus_points_to_score(shield_points + energy_points + skill_points + hostage_points + all_hostage_points + endgame_points);
-		RestartLevel.isResults = 1;
 		updateSgrFile(2, -1); // For if the player loads back into the level.
 	}
 	else {
@@ -458,6 +458,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			}
 			PHYSFS_close(fp);
 		}
+		else
+			RestartLevel.isResults = 1;
 
 		int score = calculateRankScore(maxScore, playerTime, parTime, playerHostages, playerPoints, difficulty, levelPoints, missedRngPoints, deathCount, loadCount);
 		int rank = calculateRank(score, maxScore);
