@@ -1768,7 +1768,7 @@ void calculateParTime() // Here is where we have an algorithm run a simulated pa
 	}
 
 	// To account for time and skill bonuses being equal to this, as well as hostage bonus.
-	Ranking.maxScore += Ranking.num_hostages * 5000;
+	Ranking.maxScore += Ranking.num_hostages * HOSTAGE_BONUS;
 	Ranking.maxScore *= 3;
 
 	ParTime.energyTime = findEnergyTime();

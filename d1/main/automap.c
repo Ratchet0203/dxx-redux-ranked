@@ -262,7 +262,7 @@ void name_frame(automap* am)
 	if (!Ranking.modDisabled) {
 		int playerPoints = Ranking.levelScore;
 		if (Ranking.alreadyBeaten) {
-			int levelPoints = ((Ranking.maxScore / 3) - Ranking.num_hostages * 5000) - Ranking.missedRngPoints;
+			int levelPoints = ((Ranking.maxScore / 3) - Ranking.num_hostages * HOSTAGE_BONUS) - Ranking.missedRngPoints;
 
 			sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
 			gr_get_string_size(xoutofy, &wr, &h, &aw);

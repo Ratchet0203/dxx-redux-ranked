@@ -442,7 +442,7 @@ void name_frame(automap *am)
 	if (!(Current_level_num > 0 ? Ranking.modDisabled : Ranking.secretModDisabled)) {
 		int playerPoints = Current_level_num > 0 ? Ranking.levelScore + Ranking.missedRngPoints : Ranking.secretLevelScore;
 		if (Current_level_num > 0 ? Ranking.alreadyBeaten: Ranking.secretAlreadyBeaten) {
-			int levelPoints = Current_level_num > 0 ? ((Ranking.maxScore / 3) - Ranking.num_hostages * 5000) - Ranking.missedRngPoints : ((Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000) - Ranking.secretMissedRngPoints;
+			int levelPoints = Current_level_num > 0 ? ((Ranking.maxScore / 3) - Ranking.num_hostages * HOSTAGE_BONUS) - Ranking.missedRngPoints : ((Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * HOSTAGE_BONUS) - Ranking.secretMissedRngPoints;
 			sprintf(xoutofy, "%i/%i points", playerPoints, levelPoints);
 			gr_get_string_size(xoutofy, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);

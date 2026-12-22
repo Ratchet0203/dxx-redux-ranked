@@ -31,7 +31,7 @@ int timePoints, hostagePoints, skillPoints, noDamageBonus, deathLoadPoints;
 
 // The penalty for dying/loading should scale with the level's par time, so longer levels are more forgiving and vice versa.
 // This is the average of all official levels' par times across all difficulties, rounded up to the nearest five seconds.
-#define DEATH_PENALTY_LENGTH_FACTOR 360 // This value is out of date, and will be changed right before 1.1.2's release.
+#define DEATH_PENALTY_LENGTH_FACTOR 360.0 // This value is out of date, and will be changed right before 1.1.2's release.
 
 void updateMissedRngPoints(object* obj)
 {
@@ -257,7 +257,9 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	// Why 3000? The goal is making them contribute 10k each to a level's TOTAL possible score, which is either the S-rank or X-rank score, depending on whether you want to count no damage bonus.
 	// This means their level score value will be multiplied by 3x or 3.75x. To make this 10k, we use either 3333 or 2667. Both of these values are valid but also ugly, so I went straight down the middle at 3k.
 	// Time bonus starts at twice the max level + hostage scores, and has a half life of the par time. Faster = better, pretty obvious what this rewards.
-	// Hostage bonus is 5000 points per hostage alive at the end. Full rescues are worth the same on Insane as in vanilla, but with no huge point loss for missing even one, and no difficulty multiplier, since that's skill bonus' job.
+	// Hostage bonus is 2500 points per hostage alive at the end, which is equal to vanilla's value on Insane. The difficulty multiplier is removed, since that's skill bonus' job.
+	// Full rescue bonus is removed due to making hostages worth too much, creating huge artificial point gaps when even one hostage is missed, and being redundant.
+	// At the end of the day, that bonus exasperated a reward for not dying in a way where there was no risk, because the player could just go back to the hostage room after everything was dead, so it's better off gone.
 	// Skill bonus is the same as vanilla, except both games have Descent 2's difficulty multiplier, and Rookie's is half of Hotshot's instead of 0, to incentivize playing all five difficulties.
 	// It's also based on time and hostage points as well, not just level points, so things stay even and high difficulty speedruns are rewarded more. The difficulty multiplier is 0/0.125/0.25/0.375/0.5.
 	// All above ensures that 100% level+hostage points at par with no deaths will always give you exactly enough for B+/A-/A/A+/S (unless no damage).
@@ -271,13 +273,13 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	// No damage = +1 letter rank, which on Insane is enough to achieve the secret X-rank as long as the above criteria is also met. Also scales with completion to ensure no damage is only awarded for actually fighting robots.
 	// NOTE: Vanilla score is still tracked in the background to increment lives and submit to the high scores board as normal. It's just hidden most of the time.
 	timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
-	hostagePoints = playerHostages * 5000;
+	hostagePoints = playerHostages * HOSTAGE_BONUS;
 	skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0))); // Round up instead of down so score can't fall a point short and miss a rank.
 	missedRngPoints = floor(missedRngPoints * ((difficulty + 8) / 8.0)), 0; // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
 	deathLoadPoints = 0;
 	double effectiveDeathLoadCount = max(0, deathCount) + loadCount;
 	if (effectiveDeathLoadCount) {
-		effectiveDeathLoadCount /= ((double)parTime / DEATH_PENALTY_LENGTH_FACTOR);
+		effectiveDeathLoadCount /= parTime / DEATH_PENALTY_LENGTH_FACTOR;
 		if (levelPoints)
 			effectiveDeathLoadCount /= (double)playerPoints / levelPoints;
 		if (playerPoints)
@@ -394,7 +396,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 		}
 		// Now, do the mod scoring.
 		int levelHostages = Current_level_num > 0 ? Ranking.num_hostages : Ranking.secret_num_hostages;
-		int levelPoints = Current_level_num > 0 ? (Ranking.maxScore / 3) - Ranking.num_hostages * 5000 : (Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000;
+		int levelPoints = Current_level_num > 0 ? (Ranking.maxScore / 3) - Ranking.num_hostages * HOSTAGE_BONUS : (Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * HOSTAGE_BONUS;
 		int parTime = Current_level_num > 0 ? Ranking.parTime : Ranking.secretParTime;
 		int playerPoints = Current_level_num > 0 ? Ranking.levelScore : Ranking.secretLevelScore;
 		double playerTime = Current_level_num > 0 ? Ranking.level_time : Ranking.secretlevel_time;
@@ -451,7 +453,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 						Ranking.warmStart = warmStart;
 					PHYSFSX_fgets(buffer, 256, fp);
 					loadCount = atoi(buffer);
-					maxScore = (levelPoints + levelHostages * 5000) * 3;
+					maxScore = (levelPoints + levelHostages * HOSTAGE_BONUS) * 3;
 				}
 			}
 			PHYSFS_close(fp);
@@ -861,7 +863,7 @@ int drawHudRankInfo()
 {
 	// Get a score from the mod info, get a rank from the score, get an image from the rank to display, then return the score for the HUD string to read.
 	int levelHostages = Current_level_num > 0 ? Ranking.num_hostages : Ranking.secret_num_hostages;
-	int levelPoints = Current_level_num > 0 ? (Ranking.maxScore / 3) - Ranking.num_hostages * 5000 : (Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * 5000;
+	int levelPoints = Current_level_num > 0 ? (Ranking.maxScore / 3) - Ranking.num_hostages * HOSTAGE_BONUS : (Ranking.secretMaxScore / 3) - Ranking.secret_num_hostages * HOSTAGE_BONUS;
 	int parTime = Current_level_num > 0 ? Ranking.parTime : Ranking.secretParTime;
 	int playerPoints = Current_level_num > 0 ? Ranking.levelScore : Ranking.secretLevelScore;
 	double playerTime = Current_level_num > 0 ? f2fl(Players[Player_num].time_level) : Ranking.secretlevel_time;

@@ -36,6 +36,8 @@ extern int drawSmallRankImages(int* rankList, listbox* lb);
 extern void loadRankImages();
 grs_bitmap* RankBitmaps[45]; // Where the mod's rank image data is stored.
 
+#define HOSTAGE_BONUS 2500
+
 typedef struct ranking { // This struct contains variables for the ranking system mod. Most of them don't have to be doubles. It's either for math compatibility or consistency.
 	int        deathCount;				   // Number of times the player died during the level.
 	int		   loadCount;                  // Number of times a supported save has been loaded during the level.
