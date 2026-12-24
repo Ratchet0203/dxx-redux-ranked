@@ -43,10 +43,10 @@ typedef struct ranking { // This struct contains variables for the ranking syste
 	int		   loadCount;                  // Number of times a supported save has been loaded during the level.
 	int        levelScore;                 // The version of score used for this mod, which keeps track of points earned from kills/rescues/1-ups in the current level.
 	int        excludePoints;              // Number of points gotten from sources we still want to contribute to vanilla score, but not count toward rank calculation.
-	int        maxScore;                   // The current level's S-rank score. Won't include hostage points until the result screen, to make calculation of other bonuses easier.
+	int        maxScore;                   // The current level's S-rank score, used for calculations. Equal to level points plus 2500 per level hostage, all times three.
 	double     level_time;                 // Time variable used in rank calculation. Updates to match Players[Player_num].time_level at specific points to protect players from being penalized for not skipping the exit cutscene.
 	int		   modDisabled;				   // Whether the mod is disabled. Happens when player loads an unsupported save to prevent unintended side effects of data loss.
-	int        parTime;                    // The algorithmically-generated required time for the current level.
+	int        parTime;                    // The algorithmically-generated expected time for the current level.
 	int        calculatedScore;            // Stores the score determined in doScoreResult.
 	int        rank;                       // Stores the rank determined in doScoreResult.
 	int        missedRngPoints;            // Tracks the points from randomly-dropped robots that were ignored by the player, so they're subtracted at the end.

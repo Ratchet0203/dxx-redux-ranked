@@ -276,7 +276,7 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
 	hostagePoints = playerHostages * HOSTAGE_BONUS;
 	skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0))); // Round up instead of down so score can't fall a point short and miss a rank.
-	missedRngPoints = floor(missedRngPoints * ((difficulty + 8) / 8.0)), 0; // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
+	missedRngPoints = missedRngPoints * ((difficulty + 8) / 8.0); // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
 	deathLoadPoints = 0;
 	double effectiveDeathLoadCount = max(0, deathCount) + loadCount;
 	if (effectiveDeathLoadCount) {
@@ -442,7 +442,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					PHYSFSX_fgets(buffer, 256, fp);
 					deathCount = atoi(buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
-					missedRngPoints = atoi(buffer);
+					missedRngPoints = floor(atoi(buffer), 0);
 					PHYSFSX_fgets(buffer, 256, fp);
 					sprintf(levelName, buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
@@ -586,12 +586,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					else
 						sprintf(m_str[c++], "");
-					if (PlayerCfg.ShowVanillaScore) {
-						if (PlayerCfg.ShowVanillaScore == 2)
-							sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score);
-						else
-							sprintf(m_str[c++], "1-up in:\t      %i", 50000 - Players[Player_num].score % 50000);
-					}
+					if (PlayerCfg.ShowVanillaScore)
+						sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score);
 					else
 						sprintf(m_str[c++], "");
 				}
@@ -1168,7 +1164,7 @@ void do_rso_menu()
 	m[6].group = 0;
 
 	m[7].type = NM_TYPE_RADIO;
-	m[7].text = "Off (level score)";
+	m[7].text = "Off";
 	m[7].value = PlayerCfg.RealTimeScoreDisplay == 0;
 	m[7].group = 0;
 

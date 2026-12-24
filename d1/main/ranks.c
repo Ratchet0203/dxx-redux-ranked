@@ -210,7 +210,7 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
 	hostagePoints = playerHostages * HOSTAGE_BONUS;
 	skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0))); // Round up instead of down so score can't fall a point short and miss a rank.
-	missedRngPoints = floor(missedRngPoints * ((difficulty + 8) / 8.0)), 0; // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
+	missedRngPoints = missedRngPoints * ((difficulty + 8) / 8.0); // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
 	deathLoadPoints = 0;
 	double effectiveDeathLoadCount = max(0, deathCount) + loadCount;
 	if (effectiveDeathLoadCount) {
@@ -267,18 +267,14 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 	// First, do vanilla bonus calculations.
 	if (!mode) { // This condition is to prevent points adding on the main menu and making extra life noises lol.
 		Ranking.level_time = Players[Player_num].hours_level * 3600 + f2fl(Players[Player_num].time_level);
-		//	Compute level player is on, deal with secret levels (negative numbers)
-		int mine_level = Players[Player_num].level;
-		if (mine_level < 0)
-			mine_level *= -(Last_level / N_secret_levels);
-		skill_points = 0;
-		if (Difficulty_level > 1)
-			skill_points = level_points * (Difficulty_level / 4);
-		skill_points -= skill_points % 100;
-		shield_points = f2i(Players[Player_num].shields) * 5 * mine_level;
-		shield_points -= shield_points % 50;
-		energy_points = f2i(Players[Player_num].energy) * 2 * mine_level;
-		energy_points -= energy_points % 50;
+		if (Difficulty_level > 1) {
+			skill_points = level_points * (Difficulty_level - 1) / 2;
+			skill_points -= skill_points % 100;
+		}
+		else
+			skill_points = 0;
+		shield_points = f2i(Players[Player_num].shields) * 10 * (Difficulty_level + 1);
+		energy_points = f2i(Players[Player_num].energy) * 5 * (Difficulty_level + 1);
 		hostage_points = Players[Player_num].hostages_on_board * 500 * (Difficulty_level + 1);
 		if (Players[Player_num].hostages_on_board == Players[Player_num].hostages_level)
 			all_hostage_points = Players[Player_num].hostages_on_board * 1000 * (Difficulty_level + 1);
@@ -368,7 +364,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					PHYSFSX_fgets(buffer, 256, fp);
 					deathCount = atoi(buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
-					missedRngPoints = atoi(buffer);
+					missedRngPoints = floor(atoi(buffer), 0);
 					PHYSFSX_fgets(buffer, 256, fp);
 					sprintf(levelName, buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
@@ -510,12 +506,8 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 						sprintf(m_str[c++], "To next rank:\t%i", toNext);
 					else
 						sprintf(m_str[c++], "");
-					if (PlayerCfg.ShowVanillaScore) {
-						if (PlayerCfg.ShowVanillaScore == 2)
-							sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score);
-						else
-							sprintf(m_str[c++], "1-up in:\t      %i", 50000 - Players[Player_num].score % 50000);
-					}
+					if (PlayerCfg.ShowVanillaScore)
+						sprintf(m_str[c++], "Vanilla score:\t      %i", Players[Player_num].score);
 					else
 						sprintf(m_str[c++], "");
 				}
@@ -1023,7 +1015,7 @@ void do_rso_menu()
 	m[6].group = 0;
 
 	m[7].type = NM_TYPE_RADIO;
-	m[7].text = "Off (level score)";
+	m[7].text = "Off";
 	m[7].value = PlayerCfg.RealTimeScoreDisplay == 0;
 	m[7].group = 0;
 

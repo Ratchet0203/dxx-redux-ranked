@@ -464,7 +464,7 @@ void name_frame(automap *am)
 			gr_get_string_size(xoutofy, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.06), "%s", xoutofy);
 			
-			sprintf(complete, "???% complete");
+			sprintf(complete, "???%% complete");
 			gr_get_string_size(complete, &wr, &h, &aw);
 			gr_printf(grd_curcanv->cv_bitmap.bm_w - wr - (SWIDTH / 64), (SHEIGHT * 0.09), "%s", complete);
 		}
