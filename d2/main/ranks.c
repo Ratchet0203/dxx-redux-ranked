@@ -27,7 +27,7 @@ extern int Omega_charge;
 extern int Entered_from_level;
 
 // These are needed for the result screen text.
-int timePoints, hostagePoints, skillPoints, noDamageBonus, deathLoadPoints;
+int timePoints, hostagePoints, skillPoints, noDamageBonus, deathLoadPoints, missedRngPenalty;
 
 // The penalty for dying/loading should scale with the level's par time, so longer levels are more forgiving and vice versa.
 // This is the average of all official levels' par times across all difficulties, rounded up to the nearest five seconds.
@@ -276,7 +276,7 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	timePoints = (maxScore / 1.5) / pow(2, playerTime / parTime);
 	hostagePoints = playerHostages * HOSTAGE_BONUS;
 	skillPoints = ceil(((playerPoints + timePoints + hostagePoints) * (difficulty / 8.0))); // Round up instead of down so score can't fall a point short and miss a rank.
-	missedRngPoints = missedRngPoints * ((difficulty + 8) / 8.0); // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
+	missedRngPenalty = missedRngPoints * ((difficulty + 8) / 8.0); // Skill bonus is applied to missed points penalty to stay consistent with other point sources.
 	deathLoadPoints = 0;
 	double effectiveDeathLoadCount = max(0, deathCount) + loadCount;
 	if (effectiveDeathLoadCount) {
@@ -291,7 +291,7 @@ int calculateRankScore(int maxScore, double playerTime, int parTime, int playerH
 	noDamageBonus = 0;
 	if (deathCount == -1 && levelPoints)
 		noDamageBonus = ceil((maxScore / 4.0) * ((double)playerPoints / levelPoints)); // Round up instead of down so score can't fall a point short and miss a rank.
-	return playerPoints + timePoints + hostagePoints + skillPoints + missedRngPoints + deathLoadPoints + noDamageBonus;
+	return playerPoints + timePoints + hostagePoints + skillPoints + missedRngPenalty + deathLoadPoints + noDamageBonus;
 }
 
 int calculateRank(int score, int maxScore)
@@ -442,7 +442,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 					PHYSFSX_fgets(buffer, 256, fp);
 					deathCount = atoi(buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
-					missedRngPoints = floor(atoi(buffer), 0);
+					missedRngPoints = min(atoi(buffer), 0);
 					PHYSFSX_fgets(buffer, 256, fp);
 					sprintf(levelName, buffer);
 					PHYSFSX_fgets(buffer, 256, fp);
@@ -501,7 +501,7 @@ int doScoreResult(int mode, int update_warm_start_status, int level_num, char* m
 			else if (loadCount)
 					sprintf(m_str[c++], "Loads: %i\t%i", loadCount, deathLoadPoints);
 			if (missedRngPoints < 0)
-				sprintf(m_str[c++], "Missed RNG points: \t%i", missedRngPoints);
+				sprintf(m_str[c++], "Missed RNG points: \t%i", missedRngPenalty);
 			while (c < 8) // Ensure that, no matter what information shows, the total score line is always in the same spot.
 				sprintf(m_str[c++], "");
 			if (warmStart)
