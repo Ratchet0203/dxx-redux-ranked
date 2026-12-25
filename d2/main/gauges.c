@@ -727,7 +727,7 @@ void hud_show_score()
 	gr_get_string_size(score_str, &w, &h, &aw );
 
 	if (score < 0 && PlayerCfg.RealTimeScoreDisplay)
-		gr_set_fontcolor(BM_XRGB(0, 31, 0), -1);
+		gr_set_fontcolor(BM_XRGB(31, 0, 0), -1);
 	else {
 		if (Color_0_31_0 == -1)
 			Color_0_31_0 = BM_XRGB(0, 31, 0);

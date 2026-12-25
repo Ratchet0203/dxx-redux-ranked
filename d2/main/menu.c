@@ -86,7 +86,6 @@ enum MENUS
     MENU_GAME,
     MENU_EDITOR,
     MENU_VIEW_SCORES,
-	MENU_VIEW_RANKS,
     MENU_QUIT,
     MENU_LOAD_GAME,
     MENU_SAVE_GAME,
@@ -122,7 +121,6 @@ static window *menus[16] = { NULL };
 
 // Function Prototypes added after LINTING
 int do_option(int select);
-int do_new_game_menu(void);
 void do_multi_player_menu();
 #ifndef RELEASE
 void do_sandbox_menu();
@@ -506,7 +504,6 @@ void create_main_menu(newmenu_item *m, int *menu_choice, int *callers_num_option
 	ADD_ITEM(TXT_CHANGE_PILOTS,MENU_NEW_PLAYER,unused);
 	ADD_ITEM(TXT_VIEW_DEMO,MENU_DEMO_PLAY,0);
 	ADD_ITEM(TXT_VIEW_SCORES,MENU_VIEW_SCORES,KEY_V);
-	ADD_ITEM("Best ranks", MENU_VIEW_RANKS, 0);
 	if (PHYSFSX_exists("orderd2.pcx",1)) /* SHAREWARE */
 		ADD_ITEM(TXT_ORDERING_INFO,MENU_ORDER_INFO,-1);
 	ADD_ITEM(TXT_CREDITS,MENU_SHOW_CREDITS,-1);
@@ -559,8 +556,8 @@ int do_option ( int select)
 {
 	switch (select) {
 		case MENU_NEW_GAME:
-			Ranking.fromBestRanksButton = 0;
-			select_mission(0, "New Game\n\nSelect mission", do_new_game_menu);
+			Ranking.fromBestRanksButton = 1;
+			select_mission(0, "New Game\n\nSelect mission", do_best_ranks_menu);
 			break;
 		case MENU_GAME:
 			break;
@@ -584,10 +581,6 @@ int do_option ( int select)
 		#endif
 		case MENU_VIEW_SCORES:
 			scores_view(NULL, -1);
-			break;
-		case MENU_VIEW_RANKS:
-			Ranking.fromBestRanksButton = 1;
-			select_mission(0, "Select mission", do_best_ranks_menu);
 			break;
 #if 1 //def SHAREWARE
 		case MENU_ORDER_INFO:
@@ -793,62 +786,6 @@ int do_difficulty_menu()
 		return 1;
 	}
 	return 0;
-}
-
-int do_new_game_menu()
-{
-	int new_level_num,player_highest_level;
-
-	new_level_num = 1;
-#ifdef NDEBUG
-	player_highest_level = get_highest_level();
-
-	if (player_highest_level > Last_level)
-#endif
-		player_highest_level = Last_level;
-	if (player_highest_level > 1) {
-		newmenu_item m[4];
-		char info_text[80];
-		char num_text[10];
-		int choice;
-		int n_items;
-		int valid = 0;
-
-		while (!valid)
-		{
-			sprintf(info_text,"%s %d",TXT_START_ANY_LEVEL, player_highest_level);
-
-			m[0].type=NM_TYPE_TEXT; m[0].text = info_text;
-			m[1].type=NM_TYPE_INPUT; m[1].text_len = 10; m[1].text = num_text;
-			n_items = 2;
-
-			strcpy(num_text,"1");
-
-			choice = newmenu_do( NULL, TXT_SELECT_START_LEV, n_items, m, NULL, NULL );
-
-			if (choice==-1 || m[1].text[0]==0)
-				return 0;
-
-			new_level_num = atoi(m[1].text);
-
-			if (!(new_level_num>0 && new_level_num<=player_highest_level)) {
-				m[0].text = TXT_ENTER_TO_CONT;
-				nm_messagebox( NULL, 1, TXT_OK, TXT_INVALID_LEVEL);
-				valid = 0;
-			}
-			else
-				valid = 1;
-		}
-	}
-
-	Difficulty_level = PlayerCfg.DefaultDifficulty;
-
-	if (!do_difficulty_menu())
-		return 0;
-
-	StartNewGame(new_level_num);
-
-	return 1;	// exit mission listbox
 }
 
 void do_sound_menu();
