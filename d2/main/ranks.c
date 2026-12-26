@@ -835,8 +835,7 @@ void updateSgrFile(int mode, int slotNum)
 		for (i = 0; i < NUM_SAVES; i++) {
 			if (Ranking.runSaves & HAS_FLAG(i)) {
 				loadCounts[i]++;
-				if (Ranking.secretLevelPresent)
-					secretLoadCounts[i]++;
+				secretLoadCounts[i]++;
 			}
 		}
 		Ranking.loadCount = loadCounts[slotNum];
